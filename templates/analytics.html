@@ -1,0 +1,521 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block page_title %}<span>📈</span> Analytics & Intelligence{% endblock %}
+
+{% block content %}
+<style>
+    .chart-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        color: var(--text-muted);
+        text-align: center;
+    }
+    .chart-empty-icon { font-size: 40px; margin-bottom: 10px; opacity: 0.6; }
+    .chart-empty-text { font-size: 13px; }
+</style>
+
+<div class="fade-up">
+    <!-- Power BI Embed (if configured) -->
+    {% if powerbi_url %}
+    <div class="glass-card mb-4">
+        <h5 class="section-title"><span class="title-icon">📊</span> Power BI Dashboard</h5>
+        <div class="powerbi-container">
+            <iframe src="{{ powerbi_url }}" allowFullScreen="true"></iframe>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Analytics Tabs -->
+    <div class="analytics-tabs">
+        <button class="analytics-tab active" onclick="showPage('exec', this)">📊 Executive</button>
+        <button class="analytics-tab" onclick="showPage('crop', this)">🌾 Crop Intel</button>
+        <button class="analytics-tab" onclick="showPage('soil', this)">🧪 Soil</button>
+        <button class="analytics-tab" onclick="showPage('irrigation', this)">💧 Irrigation</button>
+        <button class="analytics-tab" onclick="showPage('fertilizer', this)">🌿 Fertilizer</button>
+        <button class="analytics-tab" onclick="showPage('profit', this)">💰 Profit</button>
+    </div>
+
+    <!-- PAGE 1: Executive Overview -->
+    <div class="analytics-page active" id="page-exec">
+        <div class="row g-3 mb-4">
+            <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+                <div class="stat-card green">
+                    <div class="stat-icon">🔮</div>
+                    <div class="stat-info">
+                        <div class="stat-label">Total Predictions</div>
+                        <div class="stat-value">{{ analytics.dashboard_stats.total_predictions }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+                <div class="stat-card blue">
+                    <div class="stat-icon">🌍</div>
+                    <div class="stat-info">
+                        <div class="stat-label">Avg Soil Score</div>
+                        <div class="stat-value">{{ analytics.dashboard_stats.avg_soil_score }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+                <div class="stat-card cyan">
+                    <div class="stat-icon">💧</div>
+                    <div class="stat-info">
+                        <div class="stat-label">Avg Moisture</div>
+                        <div class="stat-value">{{ analytics.dashboard_stats.avg_moisture }}%</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+                <div class="stat-card purple">
+                    <div class="stat-icon">🚿</div>
+                    <div class="stat-info">
+                        <div class="stat-label">Pump Runs</div>
+                        <div class="stat-value">{{ analytics.dashboard_stats.pump_activations }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+                <div class="stat-card red">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-info">
+                        <div class="stat-label">High Risk</div>
+                        <div class="stat-value">{{ analytics.dashboard_stats.high_risk_alerts }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+                <div class="stat-card yellow">
+                    <div class="stat-icon">🌾</div>
+                    <div class="stat-info">
+                        <div class="stat-label">Top Crop</div>
+                        <div class="stat-value" style="font-size:14px;text-transform:capitalize;">{{ analytics.dashboard_stats.top_crop }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <div class="chart-title">Risk Distribution</div>
+                    <canvas id="riskChart" height="250"></canvas>
+                    <div class="chart-empty" id="riskEmpty" style="display:none;">
+                        <div class="chart-empty-icon">📊</div>
+                        <div class="chart-empty-text">No risk data yet. Make predictions to see distribution.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <div class="chart-title">Yield Distribution</div>
+                    <canvas id="yieldChart" height="250"></canvas>
+                    <div class="chart-empty" id="yieldEmpty" style="display:none;">
+                        <div class="chart-empty-icon">📊</div>
+                        <div class="chart-empty-text">No yield data yet. Make predictions to see distribution.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 2: Crop Intelligence -->
+    <div class="analytics-page" id="page-crop">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <div class="chart-title">Top Predicted Crops</div>
+                    <canvas id="cropChart" height="300"></canvas>
+                    <div class="chart-empty" id="cropEmpty" style="display:none;">
+                        <div class="chart-empty-icon">🌾</div>
+                        <div class="chart-empty-text">No crop predictions yet.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <div class="chart-title">Confidence Trend</div>
+                    <canvas id="confidenceChart" height="300"></canvas>
+                    <div class="chart-empty" id="confEmpty" style="display:none;">
+                        <div class="chart-empty-icon">📈</div>
+                        <div class="chart-empty-text">No confidence data yet.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-12">
+                <div class="chart-container">
+                    <div class="chart-title">City-wise Crop Predictions</div>
+                    <canvas id="cityChart" height="200"></canvas>
+                    <div class="chart-empty" id="cityEmpty" style="display:none;">
+                        <div class="chart-empty-icon">🏙️</div>
+                        <div class="chart-empty-text">No city data yet. Add city when making predictions.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 3: Soil Analytics -->
+    <div class="analytics-page" id="page-soil">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <div class="chart-title">Soil Score Trend</div>
+                    <canvas id="soilScoreChart" height="300"></canvas>
+                    <div class="chart-empty" id="soilEmpty" style="display:none;">
+                        <div class="chart-empty-icon">🧪</div>
+                        <div class="chart-empty-text">No soil data yet.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <div class="chart-title">Moisture Trend</div>
+                    <canvas id="moistureTrendChart" height="300"></canvas>
+                    <div class="chart-empty" id="moistEmpty" style="display:none;">
+                        <div class="chart-empty-icon">💧</div>
+                        <div class="chart-empty-text">No moisture data. Connect IoT sensors.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <div class="chart-title">pH Trend</div>
+                    <canvas id="phTrendChart" height="300"></canvas>
+                    <div class="chart-empty" id="phEmpty" style="display:none;">
+                        <div class="chart-empty-icon">🧪</div>
+                        <div class="chart-empty-text">No pH data. Connect IoT sensors.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <div class="chart-title">Temperature vs Humidity</div>
+                    <canvas id="tempHumChart" height="300"></canvas>
+                    <div class="chart-empty" id="tempEmpty" style="display:none;">
+                        <div class="chart-empty-icon">🌡️</div>
+                        <div class="chart-empty-text">No sensor data. Connect IoT sensors.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 4: Irrigation Analytics -->
+    <div class="analytics-page" id="page-irrigation">
+        <div class="row g-4">
+            <div class="col-lg-12">
+                <div class="chart-container">
+                    <div class="chart-title">Pump Usage Over Time</div>
+                    <canvas id="pumpChart" height="250"></canvas>
+                    <div class="chart-empty" id="pumpEmpty" style="display:none;">
+                        <div class="chart-empty-icon">🚿</div>
+                        <div class="chart-empty-text">No pump data yet. Pump logs appear when auto-irrigation or manual control is used.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 5: Fertilizer Intelligence -->
+    <div class="analytics-page" id="page-fertilizer">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <div class="chart-title">Most Recommended Fertilizers</div>
+                    <canvas id="fertChart" height="300"></canvas>
+                    <div class="chart-empty" id="fertEmpty" style="display:none;">
+                        <div class="chart-empty-icon">🌿</div>
+                        <div class="chart-empty-text">No fertilizer data yet. Make predictions to see recommendations.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <div class="chart-title">Organic vs Chemical Usage</div>
+                    <canvas id="fertTypeChart" height="300"></canvas>
+                    <div class="chart-empty" id="fertTypeEmpty" style="display:none;">
+                        <div class="chart-empty-icon">⚗️</div>
+                        <div class="chart-empty-text">No fertilizer type data yet.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 6: Profit Dashboard -->
+    <div class="analytics-page" id="page-profit">
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="glass-card">
+                    <h5 class="section-title"><span class="title-icon">💰</span> Crop Market Prices (₹/Quintal)</h5>
+                    <p style="color: var(--text-muted); font-size: 13px;">
+                        Current market prices and demand levels for all 22 crops in the AgriAI knowledge base.
+                    </p>
+                    <div class="chart-container" style="border:0;padding:0;">
+                        <canvas id="marketChart" height="350"></canvas>
+                    </div>
+                </div>
+            </div>
+            {% if market_data %}
+            <div class="col-12">
+                <div class="glass-card-static">
+                    <h5 class="section-title"><span class="title-icon">📋</span> Market Data Table</h5>
+                    <div class="table-responsive">
+                        <table class="table-glass">
+                            <thead>
+                                <tr>
+                                    <th>Crop</th>
+                                    <th>Price (₹/Quintal)</th>
+                                    <th>Demand</th>
+                                    <th>Season</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in market_data %}
+                                <tr>
+                                    <td style="text-transform:capitalize; font-weight:600; color: var(--accent-green);">🌾 {{ item.crop }}</td>
+                                    <td style="font-weight:700; color: var(--accent-yellow);">₹{{ item.market_price|int }}</td>
+                                    <td>
+                                        <span class="badge-pill {% if item.demand_level in ['High','Very High'] %}badge-success{% elif item.demand_level == 'Medium' %}badge-warning{% else %}badge-info{% endif %}">
+                                            {{ item.demand_level }}
+                                        </span>
+                                    </td>
+                                    <td style="font-size:12px;">{{ item.season }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const data = {{ analytics | tojson }};
+    const marketDataRaw = {{ market_data | tojson }};
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.borderColor = 'rgba(74, 222, 128, 0.08)';
+
+    const palette = ['#4ade80','#60a5fa','#a78bfa','#fbbf24','#f87171','#22d3ee','#fb923c','#34d399','#e879f9','#38bdf8'];
+
+    // Helper: show empty state when no data
+    function showEmpty(canvasId, emptyId) {
+        document.getElementById(canvasId).style.display = 'none';
+        const el = document.getElementById(emptyId);
+        if (el) el.style.display = 'flex';
+    }
+
+    // Tab switching (fixed: uses passed element instead of event.target)
+    function showPage(page, btn) {
+        document.querySelectorAll('.analytics-page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.analytics-tab').forEach(t => t.classList.remove('active'));
+        document.getElementById('page-' + page).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    // PAGE 1: Risk + Yield
+    if (data.risk_distribution && data.risk_distribution.length) {
+        new Chart(document.getElementById('riskChart'), {
+            type: 'doughnut',
+            data: {
+                labels: data.risk_distribution.map(d => d.risk_level),
+                datasets: [{ data: data.risk_distribution.map(d => d.cnt), backgroundColor: ['#4ade80','#fbbf24','#f87171'], borderWidth: 0 }]
+            },
+            options: { plugins: { legend: { position: 'bottom' } } }
+        });
+    } else {
+        showEmpty('riskChart', 'riskEmpty');
+    }
+
+    if (data.yield_distribution && data.yield_distribution.length) {
+        new Chart(document.getElementById('yieldChart'), {
+            type: 'doughnut',
+            data: {
+                labels: data.yield_distribution.map(d => d.yield_level),
+                datasets: [{ data: data.yield_distribution.map(d => d.cnt), backgroundColor: ['#4ade80','#fbbf24','#f87171'], borderWidth: 0 }]
+            },
+            options: { plugins: { legend: { position: 'bottom' } } }
+        });
+    } else {
+        showEmpty('yieldChart', 'yieldEmpty');
+    }
+
+    // PAGE 2: Crops
+    if (data.crop_distribution && data.crop_distribution.length) {
+        new Chart(document.getElementById('cropChart'), {
+            type: 'bar',
+            data: {
+                labels: data.crop_distribution.map(d => d.predicted_crop),
+                datasets: [{ label: 'Count', data: data.crop_distribution.map(d => d.cnt), backgroundColor: palette, borderRadius: 6, borderWidth: 0 }]
+            },
+            options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(74, 222, 128, 0.06)' } }, y: { grid: { display: false } } } }
+        });
+    } else {
+        showEmpty('cropChart', 'cropEmpty');
+    }
+
+    if (data.confidence_trend && data.confidence_trend.length) {
+        new Chart(document.getElementById('confidenceChart'), {
+            type: 'line',
+            data: {
+                labels: data.confidence_trend.map((d,i) => i+1),
+                datasets: [{ label: 'Confidence %', data: data.confidence_trend.map(d => d.confidence), borderColor: '#4ade80', backgroundColor: 'rgba(74, 222, 128, 0.1)', fill: true, tension: 0.4, borderWidth: 2 }]
+            },
+            options: { scales: { y: { min: 0, max: 100 } } }
+        });
+    } else {
+        showEmpty('confidenceChart', 'confEmpty');
+    }
+
+    if (data.city_distribution && data.city_distribution.length) {
+        new Chart(document.getElementById('cityChart'), {
+            type: 'bar',
+            data: {
+                labels: data.city_distribution.map(d => d.city),
+                datasets: [{ label: 'Predictions', data: data.city_distribution.map(d => d.cnt), backgroundColor: palette, borderRadius: 6, borderWidth: 0 }]
+            },
+            options: { plugins: { legend: { display: false } } }
+        });
+    } else {
+        showEmpty('cityChart', 'cityEmpty');
+    }
+
+    // PAGE 3: Soil
+    if (data.soil_score_trend && data.soil_score_trend.length) {
+        new Chart(document.getElementById('soilScoreChart'), {
+            type: 'line',
+            data: {
+                labels: data.soil_score_trend.map((d,i) => i+1),
+                datasets: [{ label: 'Soil Score', data: data.soil_score_trend.map(d => d.soil_score), borderColor: '#22d3ee', backgroundColor: 'rgba(34, 211, 238, 0.1)', fill: true, tension: 0.4 }]
+            },
+            options: { scales: { y: { min: 0, max: 100 } } }
+        });
+    } else {
+        showEmpty('soilScoreChart', 'soilEmpty');
+    }
+
+    if (data.moisture_trend && data.moisture_trend.length) {
+        new Chart(document.getElementById('moistureTrendChart'), {
+            type: 'line',
+            data: {
+                labels: data.moisture_trend.map(d => d.timestamp ? d.timestamp.substring(11, 16) : ''),
+                datasets: [{ label: 'Moisture %', data: data.moisture_trend.map(d => d.moisture), borderColor: '#60a5fa', backgroundColor: 'rgba(96, 165, 250, 0.1)', fill: true, tension: 0.4 }]
+            },
+            options: { scales: { y: { min: 0, max: 100 } } }
+        });
+    } else {
+        showEmpty('moistureTrendChart', 'moistEmpty');
+    }
+
+    if (data.ph_trend && data.ph_trend.length) {
+        new Chart(document.getElementById('phTrendChart'), {
+            type: 'line',
+            data: {
+                labels: data.ph_trend.map(d => d.timestamp ? d.timestamp.substring(11, 16) : ''),
+                datasets: [{ label: 'pH', data: data.ph_trend.map(d => d.ph), borderColor: '#a78bfa', backgroundColor: 'rgba(167, 139, 250, 0.1)', fill: true, tension: 0.4 }]
+            },
+            options: { scales: { y: { min: 0, max: 14 } } }
+        });
+    } else {
+        showEmpty('phTrendChart', 'phEmpty');
+    }
+
+    if (data.temp_humidity && data.temp_humidity.length) {
+        new Chart(document.getElementById('tempHumChart'), {
+            type: 'scatter',
+            data: {
+                datasets: [{ label: 'Temp vs Humidity', data: data.temp_humidity.map(d => ({x: d.temperature, y: d.humidity})), backgroundColor: '#fbbf24', pointRadius: 5 }]
+            },
+            options: { scales: { x: { title: { display: true, text: 'Temperature °C' } }, y: { title: { display: true, text: 'Humidity %' } } } }
+        });
+    } else {
+        showEmpty('tempHumChart', 'tempEmpty');
+    }
+
+    // PAGE 4: Irrigation
+    if (data.pump_usage && data.pump_usage.length) {
+        new Chart(document.getElementById('pumpChart'), {
+            type: 'bar',
+            data: {
+                labels: data.pump_usage.map(d => d.timestamp ? d.timestamp.substring(5, 16) : ''),
+                datasets: [{ label: 'Duration (s)', data: data.pump_usage.map(d => d.duration_seconds || 0), backgroundColor: '#22d3ee', borderRadius: 4 }]
+            }
+        });
+    } else {
+        showEmpty('pumpChart', 'pumpEmpty');
+    }
+
+    // PAGE 5: Fertilizer
+    if (data.fertilizer_stats && data.fertilizer_stats.length) {
+        new Chart(document.getElementById('fertChart'), {
+            type: 'bar',
+            data: {
+                labels: data.fertilizer_stats.map(d => d.fertilizer_name),
+                datasets: [{ label: 'Times Recommended', data: data.fertilizer_stats.map(d => d.cnt), backgroundColor: palette, borderRadius: 6 }]
+            },
+            options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+        });
+    } else {
+        showEmpty('fertChart', 'fertEmpty');
+    }
+
+    if (data.fertilizer_type_stats && data.fertilizer_type_stats.length) {
+        new Chart(document.getElementById('fertTypeChart'), {
+            type: 'doughnut',
+            data: {
+                labels: data.fertilizer_type_stats.map(d => d.fertilizer_type),
+                datasets: [{ data: data.fertilizer_type_stats.map(d => d.cnt), backgroundColor: ['#60a5fa','#4ade80','#a78bfa'], borderWidth: 0 }]
+            },
+            options: { plugins: { legend: { position: 'bottom' } } }
+        });
+    } else {
+        showEmpty('fertTypeChart', 'fertTypeEmpty');
+    }
+
+    // PAGE 6: Market Prices (uses actual market data from DB)
+    if (marketDataRaw && marketDataRaw.length) {
+        // Sort by market price descending for visual impact
+        const sorted = [...marketDataRaw].sort((a, b) => b.market_price - a.market_price);
+        new Chart(document.getElementById('marketChart'), {
+            type: 'bar',
+            data: {
+                labels: sorted.map(d => d.crop.charAt(0).toUpperCase() + d.crop.slice(1)),
+                datasets: [{
+                    label: '₹/Quintal',
+                    data: sorted.map(d => d.market_price),
+                    backgroundColor: sorted.map((d, i) => palette[i % palette.length]),
+                    borderRadius: 6,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `₹${ctx.raw.toLocaleString('en-IN')}/quintal`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(74, 222, 128, 0.06)' },
+                        ticks: {
+                            callback: v => '₹' + v.toLocaleString('en-IN')
+                        }
+                    },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

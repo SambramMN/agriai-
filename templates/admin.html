@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block page_title %}<span>⚙️</span> Admin Panel{% endblock %}
+
+{% block content %}
+<div class="fade-up">
+    <!-- System Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="stat-card green">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <div class="stat-label">Total Users</div>
+                    <div class="stat-value">{{ stats.total_users }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card blue">
+                <div class="stat-icon">🔮</div>
+                <div class="stat-info">
+                    <div class="stat-label">Predictions</div>
+                    <div class="stat-value">{{ stats.total_predictions }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card purple">
+                <div class="stat-icon">🚿</div>
+                <div class="stat-info">
+                    <div class="stat-label">Pump Runs</div>
+                    <div class="stat-value">{{ stats.pump_activations }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card red">
+                <div class="stat-icon">🔔</div>
+                <div class="stat-info">
+                    <div class="stat-label">Unread Alerts</div>
+                    <div class="stat-value">{{ stats.unread_alerts }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Management -->
+    <div class="glass-card-static">
+        <h5 class="section-title"><span class="title-icon">👥</span> User Management</h5>
+        
+        {% if users %}
+        <div class="table-responsive">
+            <table class="table-glass">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>City</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>#{{ user.id }}</td>
+                        <td style="font-weight: 600; color: var(--text-primary);">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="user-avatar" style="width:28px;height:28px;font-size:11px;">{{ user.username[0]|upper }}</div>
+                                {{ user.username }}
+                            </div>
+                        </td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            <span class="badge-pill {% if user.role == 'admin' %}badge-danger{% else %}badge-info{% endif %}">
+                                {{ user.role }}
+                            </span>
+                        </td>
+                        <td>{{ user.city or '—' }}</td>
+                        <td style="font-size:12px;">{{ (user.created_at|string)[:10] if user.created_at else '' }}</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                {% if user.role == 'user' %}
+                                <form method="POST" action="{{ url_for('change_role', user_id=user.id) }}" style="display:inline;">
+                                    <input type="hidden" name="role" value="admin">
+                                    <button type="submit" class="btn-glass" style="padding:3px 8px; font-size:11px;">Make Admin</button>
+                                </form>
+                                {% else %}
+                                <form method="POST" action="{{ url_for('change_role', user_id=user.id) }}" style="display:inline;">
+                                    <input type="hidden" name="role" value="user">
+                                    <button type="submit" class="btn-glass" style="padding:3px 8px; font-size:11px;">Make User</button>
+                                </form>
+                                {% endif %}
+                                {% if user.id != current_user.id %}
+                                <form method="POST" action="{{ url_for('delete_user_route', user_id=user.id) }}" 
+                                      onsubmit="return confirm('Delete this user?')" style="display:inline;">
+                                    <button type="submit" class="btn-danger-glass" style="padding:3px 8px; font-size:11px;">Delete</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

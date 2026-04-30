@@ -1,0 +1,425 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}<span>📊</span> Dashboard{% endblock %}
+
+{% block content %}
+<div class="fade-up">
+    <!-- Stat Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+            <div class="stat-card green">
+                <div class="stat-icon">🔮</div>
+                <div class="stat-info">
+                    <div class="stat-label">Predictions</div>
+                    <div class="stat-value">{{ stats.total_predictions }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+            <div class="stat-card blue">
+                <div class="stat-icon">🌍</div>
+                <div class="stat-info">
+                    <div class="stat-label">Soil Score</div>
+                    <div class="stat-value">{{ stats.avg_soil_score }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+            <div class="stat-card cyan">
+                <div class="stat-icon">💧</div>
+                <div class="stat-info">
+                    <div class="stat-label">Moisture</div>
+                    <div class="stat-value">{{ stats.avg_moisture }}%</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+            <div class="stat-card purple">
+                <div class="stat-icon">🚿</div>
+                <div class="stat-info">
+                    <div class="stat-label">Pump Runs</div>
+                    <div class="stat-value">{{ stats.pump_activations }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+            <div class="stat-card red">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-info">
+                    <div class="stat-label">High Risk</div>
+                    <div class="stat-value">{{ stats.high_risk_alerts }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+            <div class="stat-card yellow">
+                <div class="stat-icon">🌾</div>
+                <div class="stat-info">
+                    <div class="stat-label">Top Crop</div>
+                    <div class="stat-value" style="font-size:16px; text-transform:capitalize;">{{ stats.top_crop }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         🟢 LIVE IoT SENSOR STRIP — USB Serial Connection
+         ═══════════════════════════════════════════ -->
+    <div class="row g-3 mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <h5 class="section-title mb-0"><span class="title-icon">📡</span> Live Sensor Feed</h5>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="iot-live-indicator" id="iot-connection-dot"></span>
+                    <span style="font-size: 11px; color: var(--text-muted);" id="iot-status-text">Disconnected</span>
+
+                    <!-- COM Port Selector -->
+                    <select id="serial-port-select" class="form-select" style="width: auto; min-width: 130px; padding: 4px 10px !important; font-size: 11px !important; background-size: 12px;">
+                        <option value="">Auto-detect</option>
+                    </select>
+
+                    <!-- Start / Stop Button -->
+                    <button id="btn-serial-start" class="btn-glow" style="padding: 5px 16px; font-size: 11px; letter-spacing: 0;" onclick="startSerial()">
+                        ▶ Start Connection
+                    </button>
+                    <button id="btn-serial-stop" class="btn-danger-glass" style="padding: 5px 16px; font-size: 11px; display:none;" onclick="stopSerial()">
+                        ⏹ Stop
+                    </button>
+
+                    <a href="{{ url_for('iot_dashboard') }}" class="btn-glass" style="font-size: 11px; padding: 4px 12px;">Full Dashboard →</a>
+                </div>
+            </div>
+            <!-- Serial info bar -->
+            <div id="serial-info-bar" style="font-size: 11px; color: var(--text-muted); display:none;">
+                <span id="serial-port-info"></span> · <span id="serial-readings-count">0</span> readings received
+            </div>
+        </div>
+
+        <!-- Soil Moisture -->
+        <div class="col-xl col-lg-3 col-md-4 col-6">
+            <div class="sensor-live-card" id="card-moisture">
+                <div class="live-dot"></div>
+                <div style="font-size: 28px; margin-bottom: 6px;">💧</div>
+                <div class="sensor-value" id="dash-moisture">--</div>
+                <div class="sensor-unit">%</div>
+                <div class="sensor-name">Soil Moisture</div>
+                <div style="font-size: 10px; color: #94a3b8; margin-top: 4px;" id="dash-moisture-raw">Raw: --</div>
+            </div>
+        </div>
+
+        <!-- Temperature -->
+        <div class="col-xl col-lg-3 col-md-4 col-6">
+            <div class="sensor-live-card" id="card-temperature">
+                <div class="live-dot"></div>
+                <div style="font-size: 28px; margin-bottom: 6px;">🌡️</div>
+                <div class="sensor-value" id="dash-temperature">--</div>
+                <div class="sensor-unit">°C</div>
+                <div class="sensor-name">Temperature</div>
+            </div>
+        </div>
+
+        <!-- Humidity -->
+        <div class="col-xl col-lg-3 col-md-4 col-6">
+            <div class="sensor-live-card" id="card-humidity">
+                <div class="live-dot"></div>
+                <div style="font-size: 28px; margin-bottom: 6px;">💨</div>
+                <div class="sensor-value" id="dash-humidity">--</div>
+                <div class="sensor-unit">%</div>
+                <div class="sensor-name">Humidity</div>
+            </div>
+        </div>
+
+        <!-- pH -->
+        <div class="col-xl col-lg-3 col-md-4 col-6">
+            <div class="sensor-live-card" id="card-ph">
+                <div class="live-dot"></div>
+                <div style="font-size: 28px; margin-bottom: 6px;">🧪</div>
+                <div class="sensor-value" id="dash-ph">--</div>
+                <div class="sensor-unit">pH</div>
+                <div class="sensor-name">pH Level</div>
+            </div>
+        </div>
+
+        <!-- Pump Status -->
+        <div class="col-xl col-lg-3 col-md-4 col-6">
+            <div class="sensor-live-card" id="card-pump">
+                <div class="live-dot"></div>
+                <div style="font-size: 28px; margin-bottom: 6px;">🚿</div>
+                <div class="sensor-value" id="dash-pump" style="font-size: 28px;">--</div>
+                <div class="sensor-unit" id="dash-pump-mode"></div>
+                <div class="sensor-name">Pump Status</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Quick Predict -->
+        <div class="col-lg-4">
+            <div class="glass-card h-100">
+                <h5 class="section-title"><span class="title-icon">🔮</span> Quick Predict</h5>
+                <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 16px;">
+                    Get AI-powered crop recommendations based on your soil and weather data.
+                </p>
+                <a href="{{ url_for('predict') }}" class="btn-glow w-100 d-block text-center">
+                    🌱 Start New Prediction
+                </a>
+                <div class="divider"></div>
+                <a href="{{ url_for('iot_dashboard') }}" class="btn-glass w-100 d-block text-center mb-2" style="display:block; text-decoration:none;">
+                    📡 IoT Dashboard
+                </a>
+                <a href="{{ url_for('analytics') }}" class="btn-glass w-100 d-block text-center" style="display:block; text-decoration:none;">
+                    📈 View Analytics
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Predictions -->
+        <div class="col-lg-8">
+            <div class="glass-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="section-title mb-0"><span class="title-icon">📋</span> Recent Predictions</h5>
+                    <a href="{{ url_for('history') }}" class="btn-glass" style="font-size: 12px; padding: 6px 14px;">View All</a>
+                </div>
+
+                {% if recent %}
+                <div class="table-responsive">
+                    <table class="table-glass">
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Confidence</th>
+                                <th>Soil Score</th>
+                                <th>Risk</th>
+                                <th>Date</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in recent %}
+                            <tr>
+                                <td style="text-transform:capitalize; font-weight:600; color: var(--accent-green);">
+                                    🌾 {{ r.predicted_crop }}
+                                </td>
+                                <td>{{ r.confidence }}%</td>
+                                <td>
+                                    <span class="badge-pill {% if r.soil_score >= 70 %}badge-success{% elif r.soil_score >= 40 %}badge-warning{% else %}badge-danger{% endif %}">
+                                        {{ r.soil_score }}/100
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge-pill {% if r.risk_level == 'Low' %}badge-success{% elif r.risk_level == 'Moderate' %}badge-warning{% else %}badge-danger{% endif %}">
+                                        {{ r.risk_level }}
+                                    </span>
+                                </td>
+                                <td style="font-size:12px;">{{ (r.created_at|string)[:16] if r.created_at else '' }}</td>
+                                <td>
+                                    <a href="{{ url_for('results', prediction_id=r.id) }}" class="btn-glass" style="padding:4px 10px; font-size:11px;">View</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+                    <div style="font-size: 48px; margin-bottom: 12px;">🌱</div>
+                    <p>No predictions yet. Start your first prediction!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts Section -->
+    {% if alerts %}
+    <div class="row g-4 mt-2">
+        <div class="col-12">
+            <div class="glass-card">
+                <h5 class="section-title"><span class="title-icon">🔔</span> Recent Alerts</h5>
+                {% for alert in alerts %}
+                <div class="alert-item {% if not alert.is_read %}unread{% endif %}">
+                    <span class="alert-icon">
+                        {% if alert.severity == 'critical' %}🔴{% elif alert.severity == 'warning' %}🟡{% else %}🔵{% endif %}
+                    </span>
+                    <span class="alert-message">{{ alert.message }}</span>
+                    <span class="alert-time">{{ (alert.created_at|string)[:16] if alert.created_at else '' }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // ═══════════════════════════════════════════
+    // USB Serial Connection Control
+    // ═══════════════════════════════════════════
+
+    let serialConnected = false;
+
+    // Populate COM port dropdown on page load
+    function loadPorts() {
+        fetch('/serial/status')
+            .then(r => r.json())
+            .then(d => {
+                const sel = document.getElementById('serial-port-select');
+                sel.innerHTML = '<option value="">Auto-detect</option>';
+                (d.available_ports || []).forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.port;
+                    opt.textContent = p.port + ' — ' + p.desc;
+                    sel.appendChild(opt);
+                });
+
+                // If already connected (auto-started by server), update UI
+                if (d.connected) {
+                    serialConnected = true;
+                    showConnected(d.port);
+                }
+
+                // Check driver status
+                if (d.driver_info && d.driver_info.found && !d.driver_info.driver_ok) {
+                    const infoBar = document.getElementById('serial-info-bar');
+                    infoBar.style.display = '';
+                    infoBar.style.color = '#f87171';
+                    infoBar.innerHTML = '<strong>&#9888; ' + d.driver_info.chip_name + ' detected but driver not installed!</strong><br>'
+                        + 'Download driver: <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" target="_blank" '
+                        + 'style="color: #60a5fa;">Silicon Labs CP2102 Driver</a> &mdash; Install, restart, then click Start Connection.';
+                }
+            })
+            .catch(() => {});
+    }
+
+    function showConnected(port) {
+        document.getElementById('btn-serial-start').style.display = 'none';
+        document.getElementById('btn-serial-stop').style.display = '';
+        document.getElementById('serial-port-select').disabled = true;
+        document.getElementById('iot-connection-dot').classList.add('connected');
+        document.getElementById('iot-status-text').textContent = port + ' Connected';
+        document.getElementById('iot-status-text').style.color = '#4ade80';
+        document.getElementById('serial-info-bar').style.display = '';
+        document.getElementById('serial-port-info').textContent = port;
+    }
+
+    function showDisconnected(msg) {
+        document.getElementById('btn-serial-start').style.display = '';
+        document.getElementById('btn-serial-stop').style.display = 'none';
+        document.getElementById('serial-port-select').disabled = false;
+        document.getElementById('iot-connection-dot').classList.remove('connected');
+        document.getElementById('iot-status-text').textContent = msg || 'Disconnected';
+        document.getElementById('iot-status-text').style.color = '';
+        document.getElementById('serial-info-bar').style.display = 'none';
+        serialConnected = false;
+    }
+
+    function startSerial() {
+        const btn = document.getElementById('btn-serial-start');
+        btn.textContent = '⏳ Connecting...';
+        btn.disabled = true;
+
+        const port = document.getElementById('serial-port-select').value;
+        const body = port ? { port: port } : {};
+
+        fetch('/serial/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        })
+        .then(r => r.json())
+        .then(d => {
+            btn.disabled = false;
+            if (d.success) {
+                serialConnected = true;
+                showConnected(d.port);
+            } else {
+                btn.textContent = '▶ Start Connection';
+                alert('⚠️ ' + d.message);
+            }
+        })
+        .catch(err => {
+            btn.disabled = false;
+            btn.textContent = '▶ Start Connection';
+            alert('Connection error: ' + err);
+        });
+    }
+
+    function stopSerial() {
+        fetch('/serial/stop', { method: 'POST' })
+            .then(r => r.json())
+            .then(() => showDisconnected('Stopped'))
+            .catch(() => showDisconnected('Stopped'));
+    }
+
+    // ═══════════════════════════════════════════
+    // Live Sensor Polling — every 2 seconds
+    // ═══════════════════════════════════════════
+
+    function flashValue(el) {
+        el.style.transition = 'color 0.15s';
+        el.style.color = '#4ade80';
+        setTimeout(() => { el.style.color = ''; }, 600);
+    }
+
+    function updateDashboardSensors() {
+        fetch('/data')
+            .then(r => r.json())
+            .then(d => {
+                if (d.status !== 'ok') return;
+
+                const mEl = document.getElementById('dash-moisture');
+                const tEl = document.getElementById('dash-temperature');
+                const hEl = document.getElementById('dash-humidity');
+                const pHEl = document.getElementById('dash-ph');
+                const pumpEl = document.getElementById('dash-pump');
+                const pumpMode = document.getElementById('dash-pump-mode');
+
+                if (mEl.textContent !== String(d.moisture)) { mEl.textContent = d.moisture; flashValue(mEl); }
+                const rawEl = document.getElementById('dash-moisture-raw');
+                if (rawEl && d.moisture_raw !== undefined) rawEl.textContent = 'Raw: ' + d.moisture_raw;
+                if (tEl.textContent !== String(d.temperature)) { tEl.textContent = d.temperature; flashValue(tEl); }
+                if (hEl.textContent !== String(d.humidity)) { hEl.textContent = d.humidity; flashValue(hEl); }
+                if (pHEl.textContent !== String(d.ph)) { pHEl.textContent = d.ph; flashValue(pHEl); }
+
+                if (d.pump === 'ON') {
+                    pumpEl.textContent = 'ON';
+                    pumpEl.style.color = '#4ade80';
+                    document.getElementById('card-pump').style.borderColor = 'rgba(74, 222, 128, 0.4)';
+                } else {
+                    pumpEl.textContent = 'OFF';
+                    pumpEl.style.color = '#f87171';
+                    document.getElementById('card-pump').style.borderColor = '';
+                }
+
+                if (d.pump_mode) pumpMode.textContent = d.pump_mode.toUpperCase();
+
+                if (d.timestamp) {
+                    document.getElementById('iot-status-text').textContent =
+                        (serialConnected ? document.getElementById('serial-port-info').textContent + ' · ' : '') +
+                        'Last: ' + d.timestamp.substring(11, 19);
+                }
+            })
+            .catch(() => {});
+
+        // Also update readings count
+        if (serialConnected) {
+            fetch('/serial/status')
+                .then(r => r.json())
+                .then(d => {
+                    const countEl = document.getElementById('serial-readings-count');
+                    if (countEl) countEl.textContent = d.readings_count || 0;
+                    if (!d.connected) showDisconnected('Connection lost');
+                })
+                .catch(() => {});
+        }
+    }
+
+    // Initialize
+    loadPorts();
+    updateDashboardSensors();
+    setInterval(updateDashboardSensors, 2000);  // Refresh every 2 seconds
+</script>
+{% endblock %}
+

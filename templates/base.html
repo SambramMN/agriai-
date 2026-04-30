@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AgriAI Smart Intelligence Platform — AI + IoT powered crop prediction and smart farming">
+    <title>{% block title %}AgriAI{% endblock %} | Smart Agriculture Intelligence</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Socket.IO -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container" id="flash-container">
+        {% for category, message in messages %}
+        <div class="flash-msg {{ category }}" onclick="this.remove()">
+            {% if category == 'success' %}✅{% elif category == 'danger' %}❌{% elif category == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Sidebar Overlay (Mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">🌱</div>
+            <div>
+                <div class="brand-text">AgriAI</div>
+                <div class="brand-sub">Smart Intelligence</div>
+            </div>
+        </div>
+
+        <div class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+                <a href="{{ url_for('predict') }}" class="nav-item {% if request.endpoint == 'predict' %}active{% endif %}">
+                    <span class="nav-icon">🔮</span> Predict Crop
+                </a>
+                <a href="{{ url_for('history') }}" class="nav-item {% if request.endpoint == 'history' %}active{% endif %}">
+                    <span class="nav-icon">📋</span> History
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">IoT & Monitoring</div>
+                <a href="{{ url_for('iot_dashboard') }}" class="nav-item {% if request.endpoint == 'iot_dashboard' %}active{% endif %}">
+                    <span class="nav-icon">📡</span> IoT Dashboard
+                </a>
+                <a href="{{ url_for('alerts_page') }}" class="nav-item {% if request.endpoint == 'alerts_page' %}active{% endif %}">
+                    <span class="nav-icon">🔔</span> Alerts
+                    {% if unread_alerts > 0 %}
+                    <span class="badge-pill badge-danger ms-auto">{{ unread_alerts }}</span>
+                    {% endif %}
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Analytics</div>
+                <a href="{{ url_for('analytics') }}" class="nav-item {% if request.endpoint == 'analytics' %}active{% endif %}">
+                    <span class="nav-icon">📈</span> Analytics
+                </a>
+            </div>
+
+            {% if current_user.is_admin %}
+            <div class="nav-section">
+                <div class="nav-section-title">Admin</div>
+                <a href="{{ url_for('admin') }}" class="nav-item {% if request.endpoint == 'admin' %}active{% endif %}">
+                    <span class="nav-icon">⚙️</span> Admin Panel
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">{{ current_user.username[0]|upper }}</div>
+                <div class="user-details">
+                    <div class="user-name">{{ current_user.username }}</div>
+                    <div class="user-role">{{ current_user.role }}</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button class="topbar-btn menu-toggle" onclick="toggleSidebar()">☰</button>
+                <h1 class="topbar-title">{% block page_title %}Dashboard{% endblock %}</h1>
+            </div>
+            <div class="topbar-actions">
+                <a href="{{ url_for('alerts_page') }}" class="topbar-btn" title="Alerts">
+                    🔔
+                    {% if unread_alerts > 0 %}
+                    <span class="badge-alert">{{ unread_alerts }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('export_csv') }}" class="topbar-btn" title="Export CSV">📥</a>
+                <a href="{{ url_for('auth.logout') }}" class="topbar-btn" title="Logout">🚪</a>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div class="page-content">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Sidebar Toggle -->
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        }
+
+        // Auto-dismiss flash messages
+        setTimeout(() => {
+            document.querySelectorAll('.flash-msg').forEach(el => {
+                el.style.animation = 'slideIn 0.3s ease-out reverse';
+                setTimeout(() => el.remove(), 300);
+            });
+        }, 4000);
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

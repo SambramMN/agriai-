@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+{% block title %}Results{% endblock %}
+{% block page_title %}<span>🏆</span> Prediction Results{% endblock %}
+
+{% block content %}
+{# ── Pre-compute all dynamic values as Jinja variables ── #}
+{% set soil_offset = 326.73 - (326.73 * prediction.soil_score / 100) %}
+{% if prediction.soil_score >= 70 %}
+    {% set soil_color = '#4ade80' %}
+{% elif prediction.soil_score >= 40 %}
+    {% set soil_color = '#facc15' %}
+{% else %}
+    {% set soil_color = '#f87171' %}
+{% endif %}
+
+{% if prediction.yield_level == 'High' %}
+    {% set yield_icon = '📈' %}
+    {% set yield_color = '#4ade80' %}
+{% elif prediction.yield_level == 'Medium' %}
+    {% set yield_icon = '📊' %}
+    {% set yield_color = '#facc15' %}
+{% else %}
+    {% set yield_icon = '📉' %}
+    {% set yield_color = '#f87171' %}
+{% endif %}
+
+{% if prediction.risk_level == 'Low' %}
+    {% set risk_icon = '🛡️' %}
+    {% set risk_color = '#4ade80' %}
+{% elif prediction.risk_level == 'Moderate' %}
+    {% set risk_icon = '⚠️' %}
+    {% set risk_color = '#facc15' %}
+{% else %}
+    {% set risk_icon = '🔴' %}
+    {% set risk_color = '#f87171' %}
+{% endif %}
+
+<div class="fade-up">
+    <!-- Main Crop Result -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="crop-result-card h-100">
+                <div style="position: relative; z-index: 1;">
+                    <span style="font-size: 56px;">🌾</span>
+                    <div class="crop-name">{{ prediction.predicted_crop }}</div>
+                    <div style="font-size: 18px; color: var(--text-secondary); margin-top: 4px;">
+                        Recommended Crop
+                    </div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" id="confidence-fill-bar"
+                             data-width="{{ prediction.confidence }}"></div>
+                    </div>
+                    <div style="margin-top: 8px; font-size: 14px; color: var(--accent-green); font-weight: 700;">
+                        {{ prediction.confidence }}% Confidence
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Soil Health Gauge + Key Metrics -->
+        <div class="col-lg-7">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="glass-card text-center h-100">
+                        <div class="gauge-container">
+                            <div class="gauge">
+                                <svg viewBox="0 0 120 120">
+                                    <circle class="gauge-bg" cx="60" cy="60" r="52"></circle>
+                                    <circle class="gauge-fill" cx="60" cy="60" r="52"
+                                            id="soil-gauge-fill"
+                                            stroke-dasharray="326.73"
+                                            data-offset="{{ soil_offset }}"
+                                            data-color="{{ soil_color }}"></circle>
+                                </svg>
+                                <div class="gauge-value">{{ prediction.soil_score }}</div>
+                            </div>
+                            <div class="gauge-title">Soil Health Score</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="glass-card text-center h-100 d-flex flex-column justify-content-center">
+                        <div style="font-size: 36px; margin-bottom: 4px;">{{ yield_icon }}</div>
+                        <div id="yield-level-value" data-color="{{ yield_color }}"
+                             style="font-size: 24px; font-weight: 800;">
+                            {{ prediction.yield_level }}
+                        </div>
+                        <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">
+                            Yield Potential
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="glass-card text-center h-100 d-flex flex-column justify-content-center">
+                        <div style="font-size: 36px; margin-bottom: 4px;">{{ risk_icon }}</div>
+                        <div id="risk-level-value" data-color="{{ risk_color }}"
+                             style="font-size: 24px; font-weight: 800;">
+                            {{ prediction.risk_level }}
+                        </div>
+                        <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">
+                            Risk Level
+                        </div>
+                    </div>
+                </div>
+                <!-- Action Buttons -->
+                <div class="col-12">
+                    <div class="glass-card" style="padding: 16px 24px;">
+                        <div class="d-flex gap-2 flex-wrap justify-content-center">
+                            <a href="{{ url_for('export_pdf', prediction_id=prediction.id) }}"
+                               class="btn-glow" style="padding: 10px 24px; font-size: 13px;">
+                                📄 Download PDF Report
+                            </a>
+                            <a href="{{ url_for('predict') }}" class="btn-glass" style="padding: 10px 24px;">
+                                🔮 New Prediction
+                            </a>
+                            <a href="{{ url_for('history') }}" class="btn-glass" style="padding: 10px 24px;">
+                                📋 View History
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top 3 Crops -->
+    <h5 class="section-title"><span class="title-icon">🏆</span> Top 3 Crop Recommendations</h5>
+    <div class="row g-3 mb-4">
+        {% for crop in prediction.top3_crops %}
+        <div class="col-md-4">
+            <div class="top3-card rank-{{ loop.index }}">
+                <div class="rank-badge">#{{ loop.index }}</div>
+                <div style="font-size: 32px; margin-bottom: 8px;">🌾</div>
+                <div style="font-size: 20px; font-weight: 700; color: var(--text-primary); text-transform: capitalize;">
+                    {{ crop.crop }}
+                </div>
+                <div style="margin-top: 8px;">
+                    <div style="height: 6px; background: rgba(74, 222, 128, 0.1); border-radius: 3px; overflow: hidden;">
+                        <div class="top3-bar"
+                             data-width="{{ crop.confidence }}"
+                             style="height: 100%; background: linear-gradient(90deg, var(--accent-green), #22c55e); border-radius: 3px;"></div>
+                    </div>
+                    <div style="font-size: 14px; font-weight: 700; color: var(--accent-green); margin-top: 6px;">
+                        {{ crop.confidence }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Crop Insight Cards -->
+    {% if crop_insights %}
+    <h5 class="section-title"><span class="title-icon">📈</span> Crop Intelligence — {{ crop_insights.crop }}</h5>
+    <div class="row g-3 mb-4">
+        <div class="col-lg-3 col-md-4 col-6">
+            <div class="insight-card">
+                <div class="insight-icon">🧪</div>
+                <div class="insight-label">Ideal pH</div>
+                <div class="insight-value">{{ crop_insights.ideal_ph }}</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-4 col-6">
+            <div class="insight-card">
+                <div class="insight-icon">🌡️</div>
+                <div class="insight-label">Temperature</div>
+                <div class="insight-value">{{ crop_insights.ideal_temp }}</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-4 col-6">
+            <div class="insight-card">
+                <div class="insight-icon">🌧️</div>
+                <div class="insight-label">Rainfall</div>
+                <div class="insight-value">{{ crop_insights.ideal_rainfall }}</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-4 col-6">
+            <div class="insight-card">
+                <div class="insight-icon">📅</div>
+                <div class="insight-label">Growth Duration</div>
+                <div class="insight-value">{{ crop_insights.growth_duration }}</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-4 col-6">
+            <div class="insight-card">
+                <div class="insight-icon">📊</div>
+                <div class="insight-label">Market Demand</div>
+                {% if crop_insights.market_demand in ['High','Very High'] %}
+                    {% set demand_class = 'text-green' %}
+                {% else %}
+                    {% set demand_class = 'text-yellow' %}
+                {% endif %}
+                <div class="insight-value {{ demand_class }}">
+                    {{ crop_insights.market_demand }}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-4 col-6">
+            <div class="insight-card">
+                <div class="insight-icon">💰</div>
+                <div class="insight-label">Profit Potential</div>
+                {% if crop_insights.profit_potential in ['High','Very High'] %}
+                    {% set profit_class = 'text-green' %}
+                {% else %}
+                    {% set profit_class = 'text-yellow' %}
+                {% endif %}
+                <div class="insight-value {{ profit_class }}">
+                    {{ crop_insights.profit_potential }}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-4 col-6">
+            <div class="insight-card">
+                <div class="insight-icon">💧</div>
+                <div class="insight-label">Water Need</div>
+                <div class="insight-value">{{ crop_insights.water_requirement }}</div>
+            </div>
+        </div>
+        {% if market_data %}
+        <div class="col-lg-3 col-md-4 col-6">
+            <div class="insight-card">
+                <div class="insight-icon">₹</div>
+                <div class="insight-label">Market Price</div>
+                <div class="insight-value text-green">₹{{ market_data.market_price }}/q</div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Fertilizer Recommendations -->
+    {% if prediction.fertilizer_recommendation %}
+    <h5 class="section-title"><span class="title-icon">🌿</span> Fertilizer Recommendations</h5>
+    <div class="row g-3 mb-4">
+        {% for fert in prediction.fertilizer_recommendation %}
+        <div class="col-lg-4 col-md-6">
+            <div class="fertilizer-card priority-{{ (fert.priority|default('Medium'))|lower }}">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="fert-icon">{{ fert.icon|default('🌿') }}</span>
+                    <div class="d-flex gap-2">
+                        {% if fert.priority|default('Medium') == 'Critical' %}
+                            {% set priority_badge = 'badge-danger' %}
+                        {% elif fert.priority|default('Medium') == 'High' %}
+                            {% set priority_badge = 'badge-warning' %}
+                        {% elif fert.priority|default('Medium') == 'Medium' %}
+                            {% set priority_badge = 'badge-info' %}
+                        {% else %}
+                            {% set priority_badge = 'badge-purple' %}
+                        {% endif %}
+                        <span class="badge-pill {{ priority_badge }}">
+                            {{ fert.priority|default('Medium') }}
+                        </span>
+                        {% if fert.type|default('Chemical') == 'Organic' %}
+                            {% set type_class = 'tag-organic' %}
+                        {% else %}
+                            {% set type_class = 'tag-chemical' %}
+                        {% endif %}
+                        <span class="{{ type_class }}">
+                            {{ fert.type|default('Chemical') }}
+                        </span>
+                    </div>
+                </div>
+                <div class="fert-name">{{ fert.name|default(fert.fertilizer_name|default('Unknown')) }}</div>
+                <div class="fert-price">{{ fert.price|default('N/A') }}</div>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">{{ fert.composition|default('') }}</div>
+                <div class="fert-reason">{{ fert.reason|default('') }}</div>
+                <div class="fert-usage">
+                    <strong style="color: var(--accent-blue);">Usage:</strong> {{ fert.usage|default('Consult agronomist.') }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- AI Explanation -->
+    {% if prediction.ai_explanation %}
+    <div class="ai-explanation mb-4">
+        <div class="ai-header">
+            <span class="ai-icon">🤖</span>
+            <h5>AI Analysis Engine</h5>
+        </div>
+        <div class="ai-text">
+            {{ prediction.ai_explanation }}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Input Summary -->
+    <div class="glass-card">
+        <h5 class="section-title"><span class="title-icon">📋</span> Input Parameters Summary</h5>
+        <div class="row g-3">
+            <div class="col-md-3 col-6">
+                <div style="font-size: 12px; color: var(--text-muted);">Nitrogen (N)</div>
+                <div style="font-size: 18px; font-weight: 700;">{{ prediction.n }} mg/kg</div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div style="font-size: 12px; color: var(--text-muted);">Phosphorus (P)</div>
+                <div style="font-size: 18px; font-weight: 700;">{{ prediction.p }} mg/kg</div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div style="font-size: 12px; color: var(--text-muted);">Potassium (K)</div>
+                <div style="font-size: 18px; font-weight: 700;">{{ prediction.k }} mg/kg</div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div style="font-size: 12px; color: var(--text-muted);">pH Level</div>
+                <div style="font-size: 18px; font-weight: 700;">{{ prediction.ph }}</div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div style="font-size: 12px; color: var(--text-muted);">Temperature</div>
+                <div style="font-size: 18px; font-weight: 700;">{{ prediction.temperature }}°C</div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div style="font-size: 12px; color: var(--text-muted);">Humidity</div>
+                <div style="font-size: 18px; font-weight: 700;">{{ prediction.humidity }}%</div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div style="font-size: 12px; color: var(--text-muted);">Rainfall</div>
+                <div style="font-size: 18px; font-weight: 700;">{{ prediction.rainfall }} mm</div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div style="font-size: 12px; color: var(--text-muted);">Moisture</div>
+                <div style="font-size: 18px; font-weight: 700;">{{ prediction.moisture }}%</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Apply all dynamic styles from data attributes — keeps Jinja OUT of style=""
+    document.addEventListener('DOMContentLoaded', function() {
+        // Confidence bar width
+        var confBar = document.getElementById('confidence-fill-bar');
+        if (confBar) confBar.style.width = confBar.dataset.width + '%';
+
+        // Soil gauge stroke
+        var gauge = document.getElementById('soil-gauge-fill');
+        if (gauge) {
+            gauge.style.stroke = gauge.dataset.color;
+            gauge.style.strokeDashoffset = gauge.dataset.offset;
+        }
+
+        // Yield level color
+        var yieldEl = document.getElementById('yield-level-value');
+        if (yieldEl) yieldEl.style.color = yieldEl.dataset.color;
+
+        // Risk level color
+        var riskEl = document.getElementById('risk-level-value');
+        if (riskEl) riskEl.style.color = riskEl.dataset.color;
+
+        // Top-3 crop confidence bars
+        document.querySelectorAll('.top3-bar').forEach(function(bar) {
+            bar.style.width = bar.dataset.width + '%';
+        });
+    });
+</script>
+{% endblock %}

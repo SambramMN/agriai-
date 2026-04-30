@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block page_title %}<span>📋</span> Prediction History{% endblock %}
+
+{% block content %}
+<div class="fade-up">
+    <div class="glass-card-static">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="section-title mb-0"><span class="title-icon">📋</span> All Predictions</h5>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('export_csv') }}" class="btn-glow" style="padding: 8px 20px; font-size: 13px;">
+                    📥 Export CSV
+                </a>
+                <a href="{{ url_for('predict') }}" class="btn-glass" style="padding: 8px 20px;">
+                    🔮 New Prediction
+                </a>
+            </div>
+        </div>
+
+        {% if records %}
+        <div class="table-responsive">
+            <table class="table-glass" id="historyTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Crop</th>
+                        <th>Confidence</th>
+                        <th>Soil Score</th>
+                        <th>Yield</th>
+                        <th>Risk</th>
+                        <th>N/P/K</th>
+                        <th>City</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in records %}
+                    <tr>
+                        <td>#{{ r.id }}</td>
+                        <td style="text-transform:capitalize; font-weight:600; color: var(--accent-green);">
+                            🌾 {{ r.predicted_crop }}
+                        </td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <div style="width:40px; height:4px; background:rgba(74,222,128,0.15); border-radius:2px; overflow:hidden;">
+                                    <div id="conf-bar-{{ loop.index }}" style="width: {{ r.confidence }}%; height:100%; background:var(--accent-green); border-radius:2px;"></div>
+                                </div>
+                                {{ r.confidence }}%
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge-pill {% if r.soil_score >= 70 %}badge-success{% elif r.soil_score >= 40 %}badge-warning{% else %}badge-danger{% endif %}">
+                                {{ r.soil_score }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge-pill {% if r.yield_level == 'High' %}badge-success{% elif r.yield_level == 'Medium' %}badge-warning{% else %}badge-danger{% endif %}">
+                                {{ r.yield_level }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge-pill {% if r.risk_level == 'Low' %}badge-success{% elif r.risk_level == 'Moderate' %}badge-warning{% else %}badge-danger{% endif %}">
+                                {{ r.risk_level }}
+                            </span>
+                        </td>
+                        <td style="font-size:12px;">{{ r.n|round(0)|int }}/{{ r.p|round(0)|int }}/{{ r.k|round(0)|int }}</td>
+                        <td style="font-size:12px;">{{ r.city or '—' }}</td>
+                        <td style="font-size:11px;">{{ (r.created_at|string)[:10] if r.created_at else '' }}</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{{ url_for('results', prediction_id=r.id) }}" class="btn-glass" style="padding:3px 8px; font-size:11px;">👁️</a>
+                                <a href="{{ url_for('export_pdf', prediction_id=r.id) }}" class="btn-glass" style="padding:3px 8px; font-size:11px;">📄</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 60px; color: var(--text-muted);">
+            <div style="font-size: 48px; margin-bottom: 12px;">📋</div>
+            <p>No predictions yet. Start your first prediction!</p>
+            <a href="{{ url_for('predict') }}" class="btn-glow mt-3">🔮 Make a Prediction</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
