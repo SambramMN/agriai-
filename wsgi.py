@@ -11,12 +11,12 @@ from app import app, socketio
 
 # Initialize database and seed on first import
 from modules.db_manager import init_db
-from seed_data import seed
+from seed_data import run_seed
 
 with app.app_context():
     init_db()
     try:
-        seed()
+        run_seed()
     except Exception as e:
         print(f"[WSGI] Seed note: {e}")
 

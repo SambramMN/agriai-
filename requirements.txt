@@ -9,3 +9,6 @@ numpy
 joblib
 reportlab
 python-dotenv
+gunicorn
+eventlet
+requests

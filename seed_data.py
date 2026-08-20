@@ -83,5 +83,9 @@ def run_seed():
     print("=" * 50)
 
 
+# Alias for backward compatibility (wsgi.py and api/index.py call seed())
+seed = run_seed
+
+
 if __name__ == '__main__':
     run_seed()
