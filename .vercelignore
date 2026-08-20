@@ -1,0 +1,12 @@
+.git
+.gitignore
+__pycache__
+*.pyc
+powerbi/
+cgpa-calculator/
+iot/
+test_serial.py
+train_model.py
+install_driver.*
+render.yaml
+requirements_render.txt

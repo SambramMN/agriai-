@@ -4,12 +4,8 @@ flask-socketio
 flask-cors
 werkzeug
 scikit-learn
-xgboost
 pandas
 numpy
 joblib
 reportlab
 python-dotenv
-pyserial
-gunicorn
-eventlet
