@@ -23,7 +23,7 @@ with app.app_context():
         print("[Vercel] DB init warning:", e)
 
 
-# WSGI Middleware to convert Vercel rewrite query params back to PATH_INFO
+# WSGI Middleware to fix Vercel PATH_INFO and SCRIPT_NAME for Flask routing
 class VercelPathFixer:
     def __init__(self, wsgi_app):
         self.wsgi_app = wsgi_app
@@ -32,12 +32,13 @@ class VercelPathFixer:
         query_string = environ.get('QUERY_STRING', '')
         qs_params = urllib.parse.parse_qs(query_string)
 
-        # Vercel rewrite `/:path*` converts /login -> /api/index.py?path=login
         if 'path' in qs_params and qs_params['path']:
             path_val = qs_params['path'][0]
             if not path_val.startswith('/'):
                 path_val = '/' + path_val
             environ['PATH_INFO'] = path_val
+            del qs_params['path']
+            environ['QUERY_STRING'] = urllib.parse.urlencode(qs_params, doseq=True)
         else:
             path_info = environ.get('PATH_INFO', '')
             if path_info.startswith('/api/index.py'):
@@ -46,6 +47,7 @@ class VercelPathFixer:
                 path_info = path_info[10:] or '/'
             environ['PATH_INFO'] = path_info or '/'
 
+        environ['SCRIPT_NAME'] = ''
         return self.wsgi_app(environ, start_response)
 
 
