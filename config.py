@@ -6,9 +6,12 @@ import os
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
 
+IS_VERCEL = os.environ.get('VERCEL') is not None or os.environ.get('VERCEL_ENV') is not None
+
+
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'agriai-secret-key-change-in-production-2024')
-    DATABASE_PATH = os.path.join(BASE_DIR, 'database', 'agriai.db')
+    DATABASE_PATH = '/tmp/agriai.db' if IS_VERCEL else os.path.join(BASE_DIR, 'database', 'agriai.db')
     MODEL_PATH = os.path.join(BASE_DIR, 'models', 'crop_model.pkl')
     SCALER_PATH = os.path.join(BASE_DIR, 'models', 'scaler.pkl')
     ENCODER_PATH = os.path.join(BASE_DIR, 'models', 'label_encoder.pkl')
