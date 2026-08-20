@@ -10,8 +10,8 @@ from datetime import datetime
 from config import Config
 
 
-def get_db():
-    """Get a database connection."""
+def get_raw_db():
+    """Get direct database connection without auto-init check."""
     os.makedirs(os.path.dirname(Config.DATABASE_PATH), exist_ok=True)
     conn = sqlite3.connect(Config.DATABASE_PATH)
     conn.row_factory = sqlite3.Row
@@ -20,9 +20,29 @@ def get_db():
     return conn
 
 
+def get_db():
+    """Get a database connection, auto-initializing tables and seed if missing."""
+    conn = get_raw_db()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='users'")
+        if not cursor.fetchone():
+            conn.close()
+            init_db()
+            try:
+                from seed_data import run_seed
+                run_seed()
+            except Exception as e:
+                print("[DB] Auto-seed warning:", e)
+            conn = get_raw_db()
+    except Exception as e:
+        print("[DB] Auto-check error:", e)
+    return conn
+
+
 def init_db():
     """Initialize all database tables."""
-    conn = get_db()
+    conn = get_raw_db()
     cursor = conn.cursor()
 
     # ── Users ──
