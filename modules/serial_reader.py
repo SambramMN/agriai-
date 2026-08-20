@@ -141,11 +141,13 @@ def _process_line(line):
         try:
             data = json.loads(line)
             if any(k in data for k in ('moisture', 'temperature', 'humidity', 'ph')):
+                raw_ph = float(data.get('ph', 7.0))
+                cal_ph = max(0.0, min(14.0, (raw_ph * 1.0) + (-7.0)))  # Same calibration
                 return {
                     'moisture': float(data.get('moisture', 0)),
                     'temperature': float(data.get('temperature', 0)),
                     'humidity': float(data.get('humidity', 0)),
-                    'ph': float(data.get('ph', 7.0)),
+                    'ph': round(cal_ph, 2),
                     'pump': 'ON' if data.get('pump', '').upper() == 'ON' else 'OFF',
                 }
         except (json.JSONDecodeError, ValueError, TypeError):
@@ -214,7 +216,14 @@ def _process_line(line):
     # "pH: 12.35"
     m = re.match(r'pH\s*:\s*([\d.]+)', line, re.IGNORECASE)
     if m:
-        _block['ph'] = float(m.group(1))
+        raw_ph = float(m.group(1))
+        # ── pH Calibration (Python-side) ──
+        # If your sensor reads too high/low, adjust these:
+        PH_OFFSET = -7.0    # Calibrated: acid pH4 buffer raw=11.0 → 11.0-7.0 = 4.0
+        PH_SCALE  = 1.0     # Multiply factor (1.0 = no scaling)
+        calibrated_ph = (raw_ph * PH_SCALE) + PH_OFFSET
+        calibrated_ph = max(0.0, min(14.0, calibrated_ph))  # Clamp 0-14
+        _block['ph'] = round(calibrated_ph, 2)
         return None
 
     # "Temp: 33.30"

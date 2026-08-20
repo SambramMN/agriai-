@@ -109,11 +109,31 @@ float readSoilMoisture() {
 }
 
 float readPH() {
-    int rawValue = analogRead(PH_SENSOR);
-    // Convert analog to pH (calibrate based on your sensor)
-    // Typical: 0V = pH 0, 3.3V = pH 14
+    // ══ pH SENSOR CALIBRATION ══
+    // Adjust these two values using known pH buffer solutions:
+    //   1. Dip sensor in pH 7 buffer → note the raw ADC value → set PH7_VOLTAGE
+    //   2. Dip sensor in pH 4 buffer → note the raw ADC value → set PH4_VOLTAGE
+    // If you only have one buffer, adjust PH_OFFSET until the reading matches.
+    
+    const float PH7_VOLTAGE = 2.50;   // Voltage at pH 7.0 (typically ~2.5V)
+    const float PH4_VOLTAGE = 3.04;   // Voltage at pH 4.0 (typically ~3.04V)
+    const float PH_SLOPE = (7.0 - 4.0) / (PH7_VOLTAGE - PH4_VOLTAGE);  // negative slope
+    const float PH_OFFSET = 0.0;      // Fine-tune offset: add/subtract to shift reading
+
+    // Read and average multiple samples for stability
+    long total = 0;
+    for (int i = 0; i < 10; i++) {
+        total += analogRead(PH_SENSOR);
+        delay(10);
+    }
+    int rawValue = total / 10;
+    
     float voltage = rawValue * (3.3 / 4095.0);
-    float ph = voltage * (14.0 / 3.3);
+    float ph = 7.0 + ((PH7_VOLTAGE - voltage) * PH_SLOPE) + PH_OFFSET;
+    
+    // Debug: print raw values for calibration
+    Serial.printf("[pH CAL] Raw=%d  Voltage=%.3fV  pH=%.2f\n", rawValue, voltage, ph);
+    
     return constrain(ph, 0, 14);
 }
 

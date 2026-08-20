@@ -11,3 +11,5 @@ joblib
 reportlab
 python-dotenv
 pyserial
+gunicorn
+eventlet

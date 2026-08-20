@@ -29,3 +29,8 @@ desktop.ini
 
 # Byte-compiled / cached
 *.pyc
+
+# Unrelated / Temp
+cgpa-calculator/
+requirements_render.txt
+
