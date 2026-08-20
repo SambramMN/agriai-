@@ -34,3 +34,6 @@ desktop.ini
 cgpa-calculator/
 requirements_render.txt
 
+
+.vercel
+.env*
