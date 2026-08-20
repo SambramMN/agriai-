@@ -1,5 +1,6 @@
 import os
 import sys
+import urllib.parse
 
 # Ensure root directory is in sys.path
 root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -22,34 +23,29 @@ with app.app_context():
         print("[Vercel] DB init warning:", e)
 
 
-# Robust WSGI Middleware to fix Vercel rewrite PATH_INFO
+# WSGI Middleware to convert Vercel rewrite query params back to PATH_INFO
 class VercelPathFixer:
     def __init__(self, wsgi_app):
         self.wsgi_app = wsgi_app
 
     def __call__(self, environ, start_response):
-        # Vercel provides RAW_URI or REQUEST_URI or HTTP_X_MATCHED_PATH with the true client request path
-        real_path = (
-            environ.get('RAW_URI') or
-            environ.get('REQUEST_URI') or
-            environ.get('HTTP_X_MATCHED_PATH') or
-            environ.get('PATH_INFO', '')
-        )
-        
-        # Clean query parameters if present in RAW_URI / REQUEST_URI
-        if '?' in real_path:
-            real_path = real_path.split('?')[0]
+        query_string = environ.get('QUERY_STRING', '')
+        qs_params = urllib.parse.parse_qs(query_string)
 
-        # Strip /api/index.py if prepended
-        if real_path.startswith('/api/index.py'):
-            real_path = real_path[13:] or '/'
-        elif real_path.startswith('/api/index'):
-            real_path = real_path[10:] or '/'
+        # Vercel rewrite `/:path*` converts /login -> /api/index.py?path=login
+        if 'path' in qs_params and qs_params['path']:
+            path_val = qs_params['path'][0]
+            if not path_val.startswith('/'):
+                path_val = '/' + path_val
+            environ['PATH_INFO'] = path_val
+        else:
+            path_info = environ.get('PATH_INFO', '')
+            if path_info.startswith('/api/index.py'):
+                path_info = path_info[13:] or '/'
+            elif path_info.startswith('/api/index'):
+                path_info = path_info[10:] or '/'
+            environ['PATH_INFO'] = path_info or '/'
 
-        if not real_path:
-            real_path = '/'
-
-        environ['PATH_INFO'] = real_path
         return self.wsgi_app(environ, start_response)
 
 
