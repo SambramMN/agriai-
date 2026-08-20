@@ -4,8 +4,14 @@ Reads ESP32 sensor data from USB serial port (COM port).
 No WiFi or Arduino IDE needed during demo.
 Runs as a background thread inside Flask.
 """
-import serial
-import serial.tools.list_ports
+try:
+    import serial
+    import serial.tools.list_ports
+    HAS_SERIAL = True
+except ImportError:
+    serial = None
+    HAS_SERIAL = False
+
 import json
 import re
 import threading
@@ -43,6 +49,8 @@ _block = {}
 
 def get_available_ports():
     """List all available COM ports."""
+    if not HAS_SERIAL:
+        return []
     ports = serial.tools.list_ports.comports()
     result = [{'port': p.device, 'desc': p.description, 'hwid': p.hwid} for p in ports]
     if not result:
@@ -65,6 +73,8 @@ def get_available_ports():
 
 def find_esp32_port():
     """Auto-detect ESP32 COM port."""
+    if not HAS_SERIAL:
+        return None
     ports = serial.tools.list_ports.comports()
     for p in ports:
         desc = (p.description or '').lower()
