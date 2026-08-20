@@ -44,13 +44,17 @@ app.config.from_object(Config)
 
 # Extensions
 CORS(app)
-# Auto-detect async mode: eventlet for production (Render), threading for local dev
-try:
-    import eventlet
-    eventlet.monkey_patch()
-    _async_mode = 'eventlet'
-except ImportError:
-    _async_mode = 'threading'
+# Auto-detect async mode: eventlet for production (Render), threading for Vercel/local dev
+IS_VERCEL = os.environ.get('VERCEL') is not None or os.environ.get('VERCEL_ENV') is not None
+
+_async_mode = 'threading'
+if not IS_VERCEL:
+    try:
+        import eventlet
+        eventlet.monkey_patch()
+        _async_mode = 'eventlet'
+    except Exception:
+        _async_mode = 'threading'
 
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode=_async_mode)
 login_manager.init_app(app)

@@ -16,8 +16,8 @@ with app.app_context():
     try:
         from modules.db_manager import init_db
         init_db()
-        from seed_data import seed
-        seed()
+        from seed_data import run_seed
+        run_seed()
     except Exception as e:
         print("[Vercel] DB init warning:", e)
 
