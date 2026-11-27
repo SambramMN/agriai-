@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 240" fill="none" width="100%" height="100%">
+  <defs>
+    <linearGradient id="probeBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="50%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <linearGradient id="stainlessSteel" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#64748b" />
+      <stop offset="50%" stop-color="#94a3b8" />
+      <stop offset="100%" stop-color="#475569" />
+    </linearGradient>
+    <linearGradient id="soilCutaway" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#090d16" stop-opacity="0.9" />
+    </linearGradient>
+    <pattern id="diagHatch" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M-1,1 l2,-2 M0,8 l8,-8 M7,9 l2,-2" stroke="rgba(52, 211, 153, 0.12)" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <!-- Technical Blueprint Plate Background -->
+  <rect width="700" height="240" rx="12" fill="#090d16" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+
+  <!-- Soil Level Line (Cutaway) -->
+  <rect x="0" y="110" width="700" height="130" fill="url(#soilCutaway)" />
+  <rect x="0" y="110" width="700" height="130" fill="url(#diagHatch)" />
+  <line x1="0" y1="110" x2="700" y2="110" stroke="#10b981" stroke-width="1.5" stroke-dasharray="6 4" />
+  <text x="24" y="102" fill="#34d399" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700">GROUND SURFACE DATUM (Z=0.00)</text>
+
+  <!-- Probe Probe Illustration (Horizontally Oriented or Large Profile) -->
+  <g transform="translate(350, 110)">
+    <!-- Antenna -->
+    <line x1="0" y1="-85" x2="0" y2="-45" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+    <circle cx="0" cy="-85" r="3.5" fill="#38bdf8" />
+    <circle cx="0" cy="-85" r="9" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2 2" opacity="0.6">
+      <animate attributeName="r" values="6;16;6" dur="2s" repeatCount="indefinite" />
+      <animate attributeName="opacity" values="0.8;0;0.8" dur="2s" repeatCount="indefinite" />
+    </circle>
+
+    <!-- Enclosure Head (Above Soil) -->
+    <rect x="-30" y="-45" width="60" height="50" rx="8" fill="url(#probeBodyGrad)" stroke="#475569" stroke-width="1.5" />
+    <!-- Status LEDs -->
+    <circle cx="-12" cy="-28" r="3.5" fill="#10b981" />
+    <circle cx="12" cy="-28" r="3.5" fill="#38bdf8" />
+    <!-- Label -->
+    <text x="0" y="-12" text-anchor="middle" fill="#e2e8f0" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="700">AGRI-PROBE</text>
+
+    <!-- Shaft Collar -->
+    <rect x="-18" y="5" width="36" height="15" rx="3" fill="#334155" stroke="#64748b" stroke-width="1" />
+
+    <!-- Subsoil Sensing Needle/Blade (Below Ground) -->
+    <polygon points="-12,20 12,20 8,110 0,122 -8,110" fill="url(#stainlessSteel)" stroke="#94a3b8" stroke-width="1.2" />
+
+    <!-- Capacitive Sensing Tracks -->
+    <line x1="-5" y1="35" x2="-5" y2="95" stroke="#10b981" stroke-width="2" stroke-linecap="round" />
+    <line x1="5" y1="35" x2="5" y2="95" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+    <!-- pH Electrode Ring -->
+    <circle cx="0" cy="100" r="4" fill="#fbbf24" stroke="#d97706" stroke-width="1" />
+  </g>
+
+  <!-- Technical Callouts & Spec Badges (Left) -->
+  <g transform="translate(30, 30)">
+    <rect width="210" height="60" rx="8" fill="rgba(15, 23, 42, 0.85)" stroke="rgba(52, 211, 153, 0.3)" stroke-width="1" />
+    <text x="14" y="22" fill="#34d399" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700">STATION_NODE: #01</text>
+    <text x="14" y="38" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">Capacitive Moisture Assay</text>
+    <text x="14" y="50" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9.5">Analog Glass Electrode pH Range: 3.5 - 9.0</text>
+  </g>
+
+  <!-- Technical Callouts & Spec Badges (Right) -->
+  <g transform="translate(460, 30)">
+    <rect width="210" height="60" rx="8" fill="rgba(15, 23, 42, 0.85)" stroke="rgba(56, 189, 248, 0.3)" stroke-width="1" />
+    <text x="14" y="22" fill="#38bdf8" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700">LINK: RS-485 / UART</text>
+    <text x="14" y="38" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">Sampling Frequency: 1.0 Hz</text>
+    <text x="14" y="50" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9.5">Baud: 9600 • Closed-Loop Pump Bus</text>
+  </g>
+</svg>

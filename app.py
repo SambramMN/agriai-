@@ -44,11 +44,11 @@ app.config.from_object(Config)
 
 # Extensions
 CORS(app)
-# Auto-detect async mode: eventlet for production (Render), threading for Vercel/local dev
+# Auto-detect async mode: eventlet for production (Render with USE_EVENTLET=1), threading for local dev/Vercel
 IS_VERCEL = os.environ.get('VERCEL') is not None or os.environ.get('VERCEL_ENV') is not None
 
 _async_mode = 'threading'
-if not IS_VERCEL:
+if os.environ.get('USE_EVENTLET') == '1' and not IS_VERCEL:
     try:
         import eventlet
         eventlet.monkey_patch()
@@ -233,6 +233,101 @@ def iot_latest():
     """Get latest sensor data as JSON."""
     data = get_iot_dashboard_data()
     return jsonify(data)
+
+
+# ── Weather Endpoint (Open-Meteo, no API key required) ──
+
+@app.route('/api/weather')
+def api_weather():
+    """
+    Returns current weather for a city using Open-Meteo (free, no API key).
+    Query param: ?city=Bangalore
+    Returns: {temperature, humidity, rainfall, city_name, country}
+    """
+    import urllib.request
+    import urllib.parse
+    import ssl
+
+    city = request.args.get('city', '').strip()
+    if not city:
+        return jsonify({'error': 'city parameter required'}), 400
+
+    # Common Indian / international city aliases for better geocoding accuracy
+    ALIASES = {
+        'bangalore': 'Bengaluru',
+        'bombay': 'Mumbai',
+        'calcutta': 'Kolkata',
+        'madras': 'Chennai',
+        'mysore': 'Mysuru',
+        'mangalore': 'Mangaluru',
+        'baroda': 'Vadodara',
+        'trivandrum': 'Thiruvananthapuram',
+        'cochin': 'Kochi',
+        'pondicherry': 'Puducherry',
+        'poona': 'Pune',
+        'orissa': 'Odisha',
+        'benares': 'Varanasi',
+        'banaras': 'Varanasi',
+    }
+    search_query = ALIASES.get(city.lower(), city)
+
+    def _fetch_url(url):
+        req = urllib.request.Request(url, headers={'User-Agent': 'AgriAI/1.0'})
+        try:
+            # Try default verified SSL first
+            return urllib.request.urlopen(req, timeout=10)
+        except Exception:
+            # Fallback to unverified SSL context if OS root certificates are missing/expired
+            ctx = ssl._create_unverified_context()
+            return urllib.request.urlopen(req, context=ctx, timeout=10)
+
+    try:
+        # Step 1: Geocode city name → lat/lon (fetch top 5 to pick best match by population)
+        geo_url = ('https://geocoding-api.open-meteo.com/v1/search?name='
+                   + urllib.parse.quote(search_query)
+                   + '&count=5&language=en&format=json')
+        geo_resp = _fetch_url(geo_url)
+        geo_data = json.loads(geo_resp.read().decode('utf-8'))
+
+        results = geo_data.get('results')
+        if not results:
+            return jsonify({'error': f'City "{city}" not found. Try a different spelling.'}), 404
+
+        # Prefer entry with highest population if available
+        results_sorted = sorted(results, key=lambda r: (r.get('population') or 0), reverse=True)
+        loc = results_sorted[0]
+
+        lat = loc['latitude']
+        lon = loc['longitude']
+        city_name = loc.get('name', city)
+        country = loc.get('country', '')
+        admin1 = loc.get('admin1', '')
+
+        # Step 2: Get current weather + daily precipitation
+        wx_url = ('https://api.open-meteo.com/v1/forecast'
+                  '?latitude=' + str(lat)
+                  + '&longitude=' + str(lon)
+                  + '&current=temperature_2m,relative_humidity_2m,precipitation'
+                  + '&daily=precipitation_sum'
+                  + '&timezone=auto&forecast_days=1')
+        wx_resp = _fetch_url(wx_url)
+        wx = json.loads(wx_resp.read().decode('utf-8'))
+
+        curr = wx.get('current', {})
+        daily = wx.get('daily', {})
+        rain_sum = (daily.get('precipitation_sum') or [0])[0] or 0.0
+
+        return jsonify({
+            'city_name': city_name,
+            'admin1': admin1,
+            'country': country,
+            'temperature': curr.get('temperature_2m'),
+            'humidity': curr.get('relative_humidity_2m'),
+            'rainfall': round(rain_sum, 1),
+        })
+
+    except Exception as e:
+        return jsonify({'error': f'Weather lookup failed: {str(e)}'}), 500
 
 
 # ── ESP32 Direct Endpoints ──
@@ -543,11 +638,12 @@ if __name__ == '__main__':
     from seed_data import run_seed
     run_seed()
 
+    port = int(os.environ.get('PORT', 5001))
     print("\n" + "=" * 60)
     print("[AgriAI] Smart Intelligence Platform")
     print("   AI + IoT + Multi-ML + Fertilizer Intelligence")
     print("=" * 60)
-    print("   URL:   http://localhost:5000")
+    print(f"   URL:   http://localhost:{port}")
     print("   Admin: admin / admin123")
     print("   Demo:  demo / demo123")
     print("=" * 60)
@@ -568,9 +664,15 @@ if __name__ == '__main__':
 
     print()
     print("=" * 60)
-    print("  Server running on http://localhost:5000")
+    print(f"  Server running on http://localhost:{port}")
     print("=" * 60)
     print()
 
-    socketio.run(app, debug=True, host='0.0.0.0', port=5000, allow_unsafe_werkzeug=True, use_reloader=False)
+    try:
+        socketio.run(app, debug=True, host='0.0.0.0', port=port, allow_unsafe_werkzeug=True, use_reloader=False)
+    except OSError:
+        port = 8080
+        print(f"Port busy/restricted, falling back to port {port}")
+        socketio.run(app, debug=True, host='0.0.0.0', port=port, allow_unsafe_werkzeug=True, use_reloader=False)
+
 

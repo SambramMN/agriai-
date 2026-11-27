@@ -69,6 +69,16 @@ def seed_demo_user():
         print("[SEED] Demo user already exists.")
 
 
+def seed_farmer_user():
+    """Create default farmer user."""
+    if not get_user_by_username('farmer1'):
+        password_hash = generate_password_hash('farmer123')
+        create_user('farmer1', 'farmer1@agriai.com', password_hash, role='user', city='Punjab')
+        print("[SEED] Created farmer1 user (farmer1 / farmer123)")
+    else:
+        print("[SEED] Farmer1 user already exists.")
+
+
 def run_seed():
     """Run all seed operations."""
     print("=" * 50)
@@ -78,6 +88,7 @@ def run_seed():
     seed_market_data()
     seed_admin_user()
     seed_demo_user()
+    seed_farmer_user()
     print("=" * 50)
     print("[SEED] Seed complete!")
     print("=" * 50)

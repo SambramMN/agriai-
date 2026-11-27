@@ -3,10 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="AgriAI Smart Intelligence Platform — AI + IoT powered crop prediction and smart farming">
-    <title>{% block title %}AgriAI{% endblock %} | Smart Agriculture Intelligence</title>
+    <meta name="description" content="AgriAI Precision Intelligence Platform — Enterprise AI + IoT Smart Farming Platform">
+    <title>{% block title %}AgriAI{% endblock %} | Precision Intelligence</title>
     
-    <!-- Bootstrap 5 -->
+    <!-- Preconnect Google Fonts for High Performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 Grid -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -16,14 +21,26 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+    <!-- Atmospheric Smart Farm Luxury Backdrop -->
+    <div class="website-bg-backdrop"></div>
+
+    <!-- Precision Vector Motion Viewfinder Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-follower">
+        <span class="cursor-corner tl"></span>
+        <span class="cursor-corner tr"></span>
+        <span class="cursor-corner bl"></span>
+        <span class="cursor-corner br"></span>
+        <span class="cursor-badge"></span>
+    </div>
+
     <!-- Flash Messages -->
     {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
     <div class="flash-container" id="flash-container">
         {% for category, message in messages %}
         <div class="flash-msg {{ category }}" onclick="this.remove()">
-            {% if category == 'success' %}✅{% elif category == 'danger' %}❌{% elif category == 'warning' %}⚠️{% else %}ℹ️{% endif %}
-            {{ message }}
+            <span>{{ message }}</span>
         </div>
         {% endfor %}
     </div>
@@ -36,7 +53,9 @@
     <!-- Sidebar -->
     <nav class="sidebar" id="sidebar">
         <div class="sidebar-brand">
-            <div class="brand-icon">🌱</div>
+            <div class="brand-logo-wrap">
+                <img src="{{ url_for('static', filename='img/agriai-logo.png') }}" alt="AgriAI Logo" class="brand-logo-img">
+            </div>
             <div>
                 <div class="brand-text">AgriAI</div>
                 <div class="brand-sub">Smart Intelligence</div>
@@ -45,25 +64,40 @@
 
         <div class="sidebar-nav">
             <div class="nav-section">
-                <div class="nav-section-title">Main</div>
+                <div class="nav-section-title">Overview</div>
                 <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
-                    <span class="nav-icon">📊</span> Dashboard
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+                    </svg>
+                    Dashboard
                 </a>
                 <a href="{{ url_for('predict') }}" class="nav-item {% if request.endpoint == 'predict' %}active{% endif %}">
-                    <span class="nav-icon">🔮</span> Predict Crop
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
+                    </svg>
+                    Predict Crop
                 </a>
                 <a href="{{ url_for('history') }}" class="nav-item {% if request.endpoint == 'history' %}active{% endif %}">
-                    <span class="nav-icon">📋</span> History
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    History
                 </a>
             </div>
 
             <div class="nav-section">
-                <div class="nav-section-title">IoT & Monitoring</div>
+                <div class="nav-section-title">Telemetry & Control</div>
                 <a href="{{ url_for('iot_dashboard') }}" class="nav-item {% if request.endpoint == 'iot_dashboard' %}active{% endif %}">
-                    <span class="nav-icon">📡</span> IoT Dashboard
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z" />
+                    </svg>
+                    IoT Dashboard
                 </a>
                 <a href="{{ url_for('alerts_page') }}" class="nav-item {% if request.endpoint == 'alerts_page' %}active{% endif %}">
-                    <span class="nav-icon">🔔</span> Alerts
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                    </svg>
+                    Alerts
                     {% if unread_alerts > 0 %}
                     <span class="badge-pill badge-danger ms-auto">{{ unread_alerts }}</span>
                     {% endif %}
@@ -71,17 +105,23 @@
             </div>
 
             <div class="nav-section">
-                <div class="nav-section-title">Analytics</div>
+                <div class="nav-section-title">Intelligence</div>
                 <a href="{{ url_for('analytics') }}" class="nav-item {% if request.endpoint == 'analytics' %}active{% endif %}">
-                    <span class="nav-icon">📈</span> Analytics
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                    </svg>
+                    Analytics
                 </a>
             </div>
 
             {% if current_user.is_admin %}
             <div class="nav-section">
-                <div class="nav-section-title">Admin</div>
+                <div class="nav-section-title">Administration</div>
                 <a href="{{ url_for('admin') }}" class="nav-item {% if request.endpoint == 'admin' %}active{% endif %}">
-                    <span class="nav-icon">⚙️</span> Admin Panel
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                    </svg>
+                    Admin Panel
                 </a>
             </div>
             {% endif %}
@@ -102,19 +142,33 @@
     <main class="main-content">
         <!-- Top Bar -->
         <header class="topbar">
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <button class="topbar-btn menu-toggle" onclick="toggleSidebar()">☰</button>
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <button class="topbar-btn menu-toggle" onclick="toggleSidebar()" aria-label="Toggle Navigation">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                    </svg>
+                </button>
                 <h1 class="topbar-title">{% block page_title %}Dashboard{% endblock %}</h1>
             </div>
             <div class="topbar-actions">
                 <a href="{{ url_for('alerts_page') }}" class="topbar-btn" title="Alerts">
-                    🔔
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                    </svg>
                     {% if unread_alerts > 0 %}
                     <span class="badge-alert">{{ unread_alerts }}</span>
                     {% endif %}
                 </a>
-                <a href="{{ url_for('export_csv') }}" class="topbar-btn" title="Export CSV">📥</a>
-                <a href="{{ url_for('auth.logout') }}" class="topbar-btn" title="Logout">🚪</a>
+                <a href="{{ url_for('export_csv') }}" class="topbar-btn" title="Export CSV">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                    </svg>
+                </a>
+                <a href="{{ url_for('auth.logout') }}" class="topbar-btn" title="Logout">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                    </svg>
+                </a>
             </div>
         </header>
 
@@ -126,6 +180,8 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Interaction Engine (Spring Cursor, Card Spotlight, Range Sliders) -->
+    <script src="{{ url_for('static', filename='js/app-interactions.js') }}"></script>
 
     <!-- Sidebar Toggle -->
     <script>
@@ -134,10 +190,9 @@
             document.getElementById('sidebarOverlay').classList.toggle('show');
         }
 
-        // Auto-dismiss flash messages
         setTimeout(() => {
             document.querySelectorAll('.flash-msg').forEach(el => {
-                el.style.animation = 'slideIn 0.3s ease-out reverse';
+                el.style.opacity = '0';
                 setTimeout(() => el.remove(), 300);
             });
         }, 4000);

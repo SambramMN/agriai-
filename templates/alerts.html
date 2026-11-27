@@ -1,40 +1,44 @@
 {% extends "base.html" %}
 {% block title %}Alerts{% endblock %}
-{% block page_title %}<span>🔔</span> Alert Center{% endblock %}
+{% block page_title %}
+<svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+</svg>
+Alert & Telemetry Feed
+{% endblock %}
 
 {% block content %}
 <div class="fade-up">
-    <div class="glass-card-static">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="section-title mb-0"><span class="title-icon">🔔</span> Notifications</h5>
-            <button class="btn-glass" onclick="markAllRead()" style="font-size: 12px; padding: 6px 14px;">
-                ✅ Mark All Read
+    <div class="card-glass border-beam-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="section-title mb-0">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" /></svg>
+                Active Notifications
+            </h5>
+            <button class="btn-glass" onclick="markAllRead()">
+                Mark All as Read
             </button>
         </div>
 
         {% if alerts %}
-        <div id="alertsList">
+        <div class="alerts-list" id="alertsList">
             {% for alert in alerts %}
             <div class="alert-item {% if not alert.is_read %}unread{% endif %}" id="alert-{{ alert.id }}">
-                <span class="alert-icon">
-                    {% if alert.severity == 'critical' %}🔴
-                    {% elif alert.severity == 'warning' %}🟡
-                    {% else %}🔵{% endif %}
-                </span>
+                <span class="alert-icon-indicator {{ alert.severity }}"></span>
                 <div style="flex:1;">
-                    <div class="alert-message">{{ alert.message }}</div>
-                    <div style="display:flex; gap:8px; margin-top:4px;">
+                    <div class="alert-message">{{ alert.message.replace('🟡', '').replace('🔴', '').replace('🔵', '').replace('⚠️', '').strip() }}</div>
+                    <div style="display:flex; gap:8px; margin-top:6px;">
                         <span class="badge-pill {% if alert.severity == 'critical' %}badge-danger{% elif alert.severity == 'warning' %}badge-warning{% else %}badge-info{% endif %}">
                             {{ alert.severity }}
                         </span>
-                        <span class="badge-pill badge-purple">{{ alert.alert_type }}</span>
+                        <span class="badge-pill badge-teal">{{ alert.alert_type }}</span>
                     </div>
                 </div>
                 <div style="text-align:right;">
                     <div class="alert-time">{{ (alert.created_at|string)[:16] if alert.created_at else '' }}</div>
                     {% if not alert.is_read %}
-                    <button class="btn-glass mt-1" onclick="markRead({{ alert.id }})" style="padding:2px 8px; font-size:10px;">
-                        Mark Read
+                    <button class="btn-glass mt-2" onclick="markRead({{ alert.id }})" style="padding: 2px 8px; font-size: 11px;">
+                        Acknowledge
                     </button>
                     {% endif %}
                 </div>
@@ -43,8 +47,7 @@
         </div>
         {% else %}
         <div style="text-align: center; padding: 60px; color: var(--text-muted);">
-            <div style="font-size: 48px; margin-bottom: 12px;">🔔</div>
-            <p>No alerts yet. Alerts will appear when sensors detect abnormal conditions.</p>
+            <p style="font-size: 13px;">No critical or warning alerts logged. Normal telemetry operating bounds maintained.</p>
         </div>
         {% endif %}
     </div>
@@ -56,8 +59,10 @@
     async function markRead(id) {
         await fetch(`/api/alerts/read/${id}`, { method: 'POST' });
         const el = document.getElementById(`alert-${id}`);
-        el.classList.remove('unread');
-        el.querySelector('button')?.remove();
+        if (el) {
+            el.classList.remove('unread');
+            el.querySelector('button')?.remove();
+        }
     }
 
     async function markAllRead() {

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" fill="none" width="100%" height="100%">
+  <defs>
+    <linearGradient id="cropBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1728" />
+      <stop offset="100%" stop-color="#064e3b" />
+    </linearGradient>
+    <pattern id="cropDotGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="rgba(52, 211, 153, 0.12)" />
+    </pattern>
+  </defs>
+
+  <rect width="600" height="200" rx="12" fill="url(#cropBg)" />
+  <rect width="600" height="200" rx="12" fill="url(#cropDotGrid)" />
+
+  <!-- Crop 1: Stylized Rice Stalk (Left) -->
+  <g transform="translate(90, 100)">
+    <!-- Stem -->
+    <path d="M0,70 Q-10,0 20,-60" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" />
+    <!-- Grains -->
+    <ellipse cx="6" cy="-45" rx="6" ry="12" transform="rotate(30 6 -45)" fill="#6ee7b7" stroke="#059669" stroke-width="1" />
+    <ellipse cx="16" cy="-55" rx="6" ry="12" transform="rotate(40 16 -55)" fill="#a7f3d0" stroke="#059669" stroke-width="1" />
+    <ellipse cx="2" cy="-30" rx="6" ry="12" transform="rotate(-25 2 -30)" fill="#34d399" stroke="#059669" stroke-width="1" />
+    <ellipse cx="10" cy="-20" rx="6" ry="12" transform="rotate(25 10 -20)" fill="#6ee7b7" stroke="#059669" stroke-width="1" />
+    <text x="0" y="85" text-anchor="middle" fill="#e2e8f0" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700">RICE (ORYZA)</text>
+  </g>
+
+  <!-- Crop 2: Stylized Maize Cob (Center Left) -->
+  <g transform="translate(230, 95)">
+    <!-- Husk leaves -->
+    <path d="M-18,40 C-35,10 -20,-20 0,-40 C-5,-10 -10,20 -18,40 Z" fill="#047857" opacity="0.8" />
+    <path d="M18,40 C35,10 20,-20 0,-40 C5,-10 10,20 18,40 Z" fill="#059669" opacity="0.8" />
+    <!-- Cob Body -->
+    <rect x="-14" y="-35" width="28" height="65" rx="14" fill="#f59e0b" stroke="#d97706" stroke-width="1.2" />
+    <!-- Kernel Grid Texture -->
+    <line x1="-12" y1="-18" x2="12" y2="-18" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 3" />
+    <line x1="-13" y1="-5" x2="13" y2="-5" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 3" />
+    <line x1="-13" y1="8" x2="13" y2="8" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 3" />
+    <line x1="-12" y1="20" x2="12" y2="20" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 3" />
+    <text x="0" y="90" text-anchor="middle" fill="#e2e8f0" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700">MAIZE (ZEA)</text>
+  </g>
+
+  <!-- Crop 3: Stylized Wheat Ear (Center Right) -->
+  <g transform="translate(370, 95)">
+    <line x1="0" y1="65" x2="0" y2="-55" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" />
+    <!-- Wheat Kernels / Awns -->
+    <ellipse cx="-8" cy="-40" rx="5" ry="11" transform="rotate(-30 -8 -40)" fill="#fef3c7" stroke="#f59e0b" stroke-width="1" />
+    <ellipse cx="8" cy="-35" rx="5" ry="11" transform="rotate(30 8 -35)" fill="#fde68a" stroke="#f59e0b" stroke-width="1" />
+    <ellipse cx="-8" cy="-20" rx="5" ry="11" transform="rotate(-30 -8 -20)" fill="#fef3c7" stroke="#f59e0b" stroke-width="1" />
+    <ellipse cx="8" cy="-15" rx="5" ry="11" transform="rotate(30 8 -15)" fill="#fde68a" stroke="#f59e0b" stroke-width="1" />
+    <ellipse cx="-8" cy="0" rx="5" ry="11" transform="rotate(-30 -8 0)" fill="#fef3c7" stroke="#f59e0b" stroke-width="1" />
+    <ellipse cx="8" cy="5" rx="5" ry="11" transform="rotate(30 8 5)" fill="#fde68a" stroke="#f59e0b" stroke-width="1" />
+    <ellipse cx="0" cy="-55" rx="4" ry="10" fill="#fde68a" stroke="#f59e0b" stroke-width="1" />
+    <text x="0" y="90" text-anchor="middle" fill="#e2e8f0" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700">WHEAT (TRITICUM)</text>
+  </g>
+
+  <!-- Crop 4: Stylized Cotton Blossom (Right) -->
+  <g transform="translate(505, 95)">
+    <!-- Bracts / Calyx -->
+    <path d="M-15,15 Q0,35 15,15" stroke="#78350f" stroke-width="2" fill="none" />
+    <polygon points="-12,18 0,32 12,18 0,22" fill="#92400e" />
+    <!-- White Fluffy Bolls (Vector Clouds) -->
+    <circle cx="-12" cy="0" r="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+    <circle cx="12" cy="0" r="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+    <circle cx="0" cy="-12" r="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+    <circle cx="0" cy="4" r="13" fill="#f1f5f9" />
+    <text x="0" y="90" text-anchor="middle" fill="#e2e8f0" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700">COTTON (GOSSYPIUM)</text>
+  </g>
+
+  <!-- Top Badge -->
+  <g transform="translate(20, 16)">
+    <rect width="180" height="24" rx="4" fill="rgba(15, 23, 42, 0.85)" stroke="rgba(52, 211, 153, 0.4)" stroke-width="1" />
+    <circle cx="10" cy="12" r="3.5" fill="#34d399" />
+    <text x="20" y="16" fill="#34d399" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700">22-CROP ML REPERTOIRE</text>
+  </g>
+</svg>

@@ -1,24 +1,65 @@
 {% extends "base.html" %}
 {% block title %}IoT Dashboard{% endblock %}
-{% block page_title %}<span>📡</span> IoT Sensor Dashboard{% endblock %}
+{% block page_title %}
+<svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z" />
+</svg>
+IoT Hardware Telemetry & Control
+{% endblock %}
 
 {% block content %}
 <div class="fade-up">
+    <!-- IoT Field Station Vector Blueprint Banner -->
+    <div class="dashboard-hero-card mb-4" style="min-height: 150px;">
+        <div class="hero-bg-layer" style="background-image: url('{{ url_for('static', filename='img/vector-iot-probe.svg') }}'); background-size: cover; background-position: center; opacity: 0.5;"></div>
+        <div class="hero-glass-overlay"></div>
+        <div class="hero-content" style="padding: 24px 28px;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <div class="hero-badge">
+                        <span class="live-dot" style="width: 7px; height: 7px;"></span>
+                        <span>Agri-Probe 3000 • Field Node #1 Active</span>
+                    </div>
+                    <h2 style="font-size: 20px; font-weight: 800; color: #ffffff; margin: 6px 0;">Physical Soil Probe & Telemetry Array</h2>
+                    <p style="font-size: 12.5px; color: var(--text-secondary); margin: 0; max-width: 620px;">
+                        Direct hardware link broadcasting live capacitive moisture, analog pH, and ambient sensors to real-time control actuators.
+                    </p>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="badge-pill badge-success" style="padding: 6px 14px; font-size: 11.5px; font-family: var(--font-mono);">
+                        LINK: SYNCHRONIZED
+                    </span>
+                    <span class="badge-pill badge-info" style="padding: 6px 14px; font-size: 11.5px; font-family: var(--font-mono);">
+                        WEBSOCKET: 1.0Hz
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Live Sensor Grid -->
     <div class="row g-3 mb-4">
         <div class="col-lg-3 col-md-6">
             <div class="sensor-live-card">
-                <div class="live-dot"></div>
-                <div style="font-size: 32px; margin-bottom: 8px;">💧</div>
+                <div class="live-dot" style="position: absolute; top: 12px; right: 12px;"></div>
+                <div class="sensor-icon-wrapper">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                    </svg>
+                </div>
                 <div class="sensor-value" id="live-moisture">{{ iot_data.latest_sensor.moisture }}</div>
                 <div class="sensor-unit">%</div>
-                <div class="sensor-name">Moisture</div>
+                <div class="sensor-name">Soil Moisture</div>
             </div>
         </div>
         <div class="col-lg-3 col-md-6">
             <div class="sensor-live-card">
-                <div class="live-dot"></div>
-                <div style="font-size: 32px; margin-bottom: 8px;">🧪</div>
+                <div class="live-dot" style="position: absolute; top: 12px; right: 12px;"></div>
+                <div class="sensor-icon-wrapper">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+                    </svg>
+                </div>
                 <div class="sensor-value" id="live-ph">{{ iot_data.latest_sensor.ph }}</div>
                 <div class="sensor-unit">pH</div>
                 <div class="sensor-name">pH Level</div>
@@ -26,20 +67,28 @@
         </div>
         <div class="col-lg-3 col-md-6">
             <div class="sensor-live-card">
-                <div class="live-dot"></div>
-                <div style="font-size: 32px; margin-bottom: 8px;">🌡️</div>
+                <div class="live-dot" style="position: absolute; top: 12px; right: 12px;"></div>
+                <div class="sensor-icon-wrapper">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z" />
+                    </svg>
+                </div>
                 <div class="sensor-value" id="live-temp">{{ iot_data.latest_sensor.temperature }}</div>
-                <div class="sensor-unit">°C</div>
-                <div class="sensor-name">Temperature</div>
+                <div class="sensor-unit">&deg;C</div>
+                <div class="sensor-name">Ambient Temp</div>
             </div>
         </div>
         <div class="col-lg-3 col-md-6">
             <div class="sensor-live-card">
-                <div class="live-dot"></div>
-                <div style="font-size: 32px; margin-bottom: 8px;">💨</div>
+                <div class="live-dot" style="position: absolute; top: 12px; right: 12px;"></div>
+                <div class="sensor-icon-wrapper">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z" />
+                    </svg>
+                </div>
                 <div class="sensor-value" id="live-humidity">{{ iot_data.latest_sensor.humidity }}</div>
                 <div class="sensor-unit">%</div>
-                <div class="sensor-name">Humidity</div>
+                <div class="sensor-name">Relative Humidity</div>
             </div>
         </div>
     </div>
@@ -47,32 +96,44 @@
     <!-- Pump Control + Status -->
     <div class="row g-4 mb-4">
         <div class="col-lg-4">
-            <div class="glass-card text-center h-100">
-                <h5 class="section-title justify-content-center"><span class="title-icon">🚿</span> Pump Control</h5>
-                <div style="margin-bottom: 16px;">
+            <div class="card-glass text-center h-100 p-4 border-beam-card">
+                <h5 class="section-title justify-content-center mb-3">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" /></svg>
+                    Irrigation Actuator
+                </h5>
+                <div style="margin-bottom: 14px;">
                     <span class="pump-status {{ 'on' if iot_data.pump_state else 'off' }}" id="pump-status-badge">
-                        {{ '🟢 PUMP ON' if iot_data.pump_state else '🔴 PUMP OFF' }}
+                        {{ 'PUMP ACTIVE' if iot_data.pump_state else 'PUMP INACTIVE' }}
                     </span>
                 </div>
-                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">
-                    Mode: <strong id="pump-mode">{{ iot_data.pump_mode|upper }}</strong>
+                <div style="font-size: 11.5px; font-family: var(--font-mono); color: var(--text-muted); margin-bottom: 16px;">
+                    Mode: <strong id="pump-mode" style="color: var(--text-primary);">{{ iot_data.pump_mode|upper }}</strong>
                 </div>
-                <div class="pump-control">
-                    <button type="button" class="pump-btn pump-btn-on" id="btn-pump-on" onclick="sendPumpCommand('ON')">💧 Turn ON</button>
-                    <button type="button" class="pump-btn pump-btn-off" id="btn-pump-off" onclick="sendPumpCommand('OFF')">⏹️ Turn OFF</button>
+                <div class="d-flex justify-content-center gap-2 mb-3">
+                    <button type="button" class="btn-glow" id="btn-pump-on" onclick="sendPumpCommand('ON')" style="padding: 6px 18px; font-size: 12px;">
+                        Activate Pump
+                    </button>
+                    <button type="button" class="btn-danger-glass" id="btn-pump-off" onclick="sendPumpCommand('OFF')" style="padding: 6px 18px; font-size: 12px;">
+                        Halt Actuator
+                    </button>
                 </div>
-                <div id="pump-feedback" style="font-size: 12px; color: #4ade80; margin-top: 8px; min-height: 20px;"></div>
-                <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">
-                    Auto-irrigation: Pump ON when moisture &lt; 30%, OFF when &gt; 70%
+                <div id="pump-feedback" style="font-size: 11.5px; color: var(--accent-emerald-light); font-family: var(--font-mono); min-height: 18px;"></div>
+                <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-top: 6px;">
+                    Closed-loop: Auto-triggers when soil moisture &lt; 30%, stops when &gt; 70%.
                 </div>
             </div>
         </div>
 
         <!-- Moisture Chart -->
         <div class="col-lg-8">
-            <div class="chart-container h-100">
-                <div class="chart-title">📊 Moisture & pH Trend</div>
-                <canvas id="moistureChart" height="200"></canvas>
+            <div class="card-glass h-100 p-4">
+                <div class="section-title mb-3">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" /></svg>
+                    Moisture &amp; pH Telemetry Timeline
+                </div>
+                <div style="height: 220px;">
+                    <canvas id="moistureChart"></canvas>
+                </div>
             </div>
         </div>
     </div>
@@ -80,23 +141,31 @@
     <!-- Temperature + Humidity Chart -->
     <div class="row g-4 mb-4">
         <div class="col-lg-6">
-            <div class="chart-container">
-                <div class="chart-title">🌡️ Temperature & Humidity</div>
-                <canvas id="tempChart" height="220"></canvas>
+            <div class="card-glass p-4">
+                <div class="section-title mb-3">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z" /></svg>
+                    Ambient Temperature &amp; Humidity
+                </div>
+                <div style="height: 220px;">
+                    <canvas id="tempChart"></canvas>
+                </div>
             </div>
         </div>
         <div class="col-lg-6">
-            <div class="glass-card">
-                <h5 class="section-title"><span class="title-icon">📋</span> Pump Usage Log</h5>
+            <div class="card-glass p-4">
+                <h5 class="section-title mb-3">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 17.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" /></svg>
+                    Pump Activation Audit Log
+                </h5>
                 {% if iot_data.pump_logs %}
-                <div style="max-height: 300px; overflow-y: auto;">
+                <div style="max-height: 220px; overflow-y: auto;">
                     <table class="table-glass">
                         <thead>
                             <tr>
                                 <th>Action</th>
                                 <th>Type</th>
                                 <th>Moisture</th>
-                                <th>Time</th>
+                                <th>Timestamp</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -107,60 +176,67 @@
                                         {{ log.action }}
                                     </span>
                                 </td>
-                                <td style="text-transform:capitalize;">{{ log.trigger_type }}</td>
-                                <td>{{ log.moisture_at_trigger }}%</td>
-                                <td style="font-size:11px;">{{ (log.timestamp|string)[:16] if log.timestamp else '' }}</td>
+                                <td style="text-transform:capitalize; font-size: 12.5px;">{{ log.trigger_type }}</td>
+                                <td style="font-family: var(--font-mono); font-size: 12px;">{{ log.moisture_at_trigger }}%</td>
+                                <td style="font-family: var(--font-mono); font-size:11px; color: var(--text-muted);">{{ (log.timestamp|string)[:16] if log.timestamp else '' }}</td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
                 {% else %}
-                <p style="color: var(--text-muted); text-align: center; padding: 20px;">No pump logs yet.</p>
+                <p style="color: var(--text-muted); text-align: center; padding: 40px; font-size: 13px;">No pump activations logged in current session.</p>
                 {% endif %}
             </div>
         </div>
     </div>
 
-    <!-- Debug Console + Serial Status -->
-    <div class="row g-4 mb-4">
+    <!-- Serial Connection & Debug Console -->
+    <div class="row g-4">
         <div class="col-lg-4">
-            <div class="glass-card h-100">
-                <h5 class="section-title"><span class="title-icon">🔌</span> Serial Connection</h5>
-                <div id="serial-status-panel" style="font-size: 13px;">
-                    <div style="margin-bottom: 8px;">
-                        Status: <strong id="serial-conn-status" style="color: #f87171;">Checking...</strong>
+            <div class="card-glass h-100 p-4">
+                <h5 class="section-title mb-3">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" /></svg>
+                    Physical Serial Link
+                </h5>
+                <div id="serial-status-panel" style="font-size: 12.5px; font-family: var(--font-mono);">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="color: var(--text-muted);">Status:</span>
+                        <strong id="serial-conn-status" style="color: #f87171;">Checking...</strong>
                     </div>
-                    <div style="margin-bottom: 8px;">
-                        Port: <strong id="serial-port-name">—</strong>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="color: var(--text-muted);">Port:</span>
+                        <strong id="serial-port-name" style="color: var(--text-primary);">&mdash;</strong>
                     </div>
-                    <div style="margin-bottom: 8px;">
-                        Readings: <strong id="serial-reading-count">0</strong>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="color: var(--text-muted);">Readings:</span>
+                        <strong id="serial-reading-count" style="color: var(--accent-emerald-light);">0</strong>
                     </div>
-                    <div style="margin-bottom: 8px;">
-                        Last line: <code id="serial-last-line" style="font-size: 11px; word-break: break-all; color: #94a3b8;">—</code>
+                    <div class="mb-2">
+                        <span style="color: var(--text-muted); display: block; margin-bottom: 2px;">Last Line:</span>
+                        <code id="serial-last-line" style="font-size: 10.5px; word-break: break-all; color: var(--text-secondary); background: rgba(0,0,0,0.3); padding: 4px 6px; border-radius: 4px; display: block;">&mdash;</code>
                     </div>
-                    <div style="margin-bottom: 12px;">
-                        Available ports: <span id="serial-available-ports" style="font-size: 11px; color: #94a3b8;">—</span>
-                    </div>
-                    <div>
-                        <button class="pump-btn pump-btn-on" style="font-size: 11px; padding: 4px 10px;" onclick="startSerial()">▶ Start Serial</button>
-                        <button class="pump-btn pump-btn-off" style="font-size: 11px; padding: 4px 10px;" onclick="stopSerial()">⏹ Stop Serial</button>
+                    <div class="d-flex gap-2 mt-3">
+                        <button class="btn-glow" style="padding: 4px 12px; font-size: 11px;" onclick="startSerial()">Start Serial</button>
+                        <button class="btn-danger-glass" style="padding: 4px 12px; font-size: 11px;" onclick="stopSerial()">Halt</button>
                     </div>
                 </div>
             </div>
         </div>
         <div class="col-lg-8">
-            <div class="glass-card h-100">
-                <h5 class="section-title"><span class="title-icon">🐛</span> Debug Console</h5>
-                <div id="debug-log" style="max-height: 250px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 11px; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 10px; color: #94a3b8;">
-                    <div style="color: #4ade80;">[System] Debug console ready. Pump commands and sensor events will appear here.</div>
+            <div class="card-glass h-100 p-4">
+                <h5 class="section-title mb-3">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z" /></svg>
+                    Telemetry Stream Console
+                </h5>
+                <div id="debug-log" style="height: 180px; overflow-y: auto; font-family: var(--font-mono); font-size: 11px; background: #06090f; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px; color: var(--text-muted); line-height: 1.5;">
+                    <div style="color: var(--accent-emerald-light);">[AgriAI] Telemetry monitor initialized. Socket stream ready.</div>
                 </div>
-                <div style="margin-top: 8px; display: flex; gap: 8px;">
-                    <input type="text" id="serial-cmd-input" placeholder="Send raw serial command (e.g. PUMP_ON, STATUS)" 
-                           style="flex:1; background: rgba(0,0,0,0.3); border: 1px solid rgba(74,222,128,0.2); border-radius: 6px; padding: 6px 10px; color: #e2e8f0; font-size: 12px;"
+                <div style="margin-top: 10px; display: flex; gap: 8px;">
+                    <input type="text" id="serial-cmd-input" class="form-control" placeholder="Send serial command (e.g. PUMP_ON, STATUS)" 
+                           style="font-family: var(--font-mono); font-size: 12px;"
                            onkeypress="if(event.key==='Enter') sendRawSerialCmd()">
-                    <button class="pump-btn pump-btn-on" style="font-size: 11px; padding: 4px 12px;" onclick="sendRawSerialCmd()">Send</button>
+                    <button class="btn-glass" onclick="sendRawSerialCmd()" style="padding: 6px 16px;">Transmit</button>
                 </div>
             </div>
         </div>
@@ -169,12 +245,8 @@
 {% endblock %}
 
 {% block scripts %}
-{# Pass server data to JS without putting Jinja inside script tags #}
 <script id="sensor-data" type="application/json">{{ iot_data.sensor_history | tojson }}</script>
 <script>
-    // ═══════════════════════════════════════════
-    // Debug Console
-    // ═══════════════════════════════════════════
     function debugLog(msg, color) {
         const log = document.getElementById('debug-log');
         if (!log) return;
@@ -184,18 +256,14 @@
         div.textContent = `[${ts}] ${msg}`;
         log.appendChild(div);
         log.scrollTop = log.scrollHeight;
-        // Keep max 200 lines
-        while (log.children.length > 200) log.removeChild(log.firstChild);
+        while (log.children.length > 150) log.removeChild(log.firstChild);
     }
 
-    // ═══════════════════════════════════════════
-    // Manual Pump Control (AJAX)
-    // ═══════════════════════════════════════════
     function sendPumpCommand(action) {
-        debugLog(`Sending pump command: ${action}`, '#facc15');
+        debugLog(`Actuator Command -> ${action}`, '#fbbf24');
         const feedback = document.getElementById('pump-feedback');
-        feedback.textContent = `Sending ${action}...`;
-        feedback.style.color = '#facc15';
+        feedback.textContent = `Transmitting ${action}...`;
+        feedback.style.color = '#fbbf24';
 
         fetch('/iot/pump', {
             method: 'POST',
@@ -204,46 +272,41 @@
         })
         .then(r => r.json())
         .then(d => {
-            debugLog(`Pump response: ${d.message} (success=${d.success})`, d.success ? '#4ade80' : '#f87171');
+            debugLog(`Response: ${d.message} (success=${d.success})`, d.success ? '#34d399' : '#f87171');
             feedback.textContent = d.message;
-            feedback.style.color = d.success ? '#4ade80' : '#f87171';
+            feedback.style.color = d.success ? '#34d399' : '#f87171';
 
-            // Update badge immediately
             const badge = document.getElementById('pump-status-badge');
             if (d.pump_state !== undefined) {
                 badge.className = 'pump-status ' + (d.pump_state ? 'on' : 'off');
-                badge.textContent = d.pump_state ? '🟢 PUMP ON' : '🔴 PUMP OFF';
+                badge.textContent = d.pump_state ? 'PUMP ACTIVE' : 'PUMP INACTIVE';
             }
-
             setTimeout(() => { feedback.textContent = ''; }, 4000);
         })
         .catch(err => {
-            debugLog(`Pump command error: ${err}`, '#f87171');
-            feedback.textContent = `Error: ${err}`;
+            debugLog(`Actuator error: ${err}`, '#f87171');
+            feedback.textContent = `Transmission failed: ${err}`;
             feedback.style.color = '#f87171';
         });
     }
 
-    // ═══════════════════════════════════════════
-    // Serial Connection Control
-    // ═══════════════════════════════════════════
     function startSerial() {
-        debugLog('Starting serial connection...', '#22d3ee');
+        debugLog('Opening serial link...', '#38bdf8');
         fetch('/serial/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
             .then(r => r.json())
             .then(d => {
-                debugLog(`Serial start: ${d.message} (success=${d.success})`, d.success ? '#4ade80' : '#f87171');
+                debugLog(`Serial start: ${d.message}`, d.success ? '#34d399' : '#f87171');
                 updateSerialStatus();
             })
             .catch(e => debugLog(`Serial start error: ${e}`, '#f87171'));
     }
 
     function stopSerial() {
-        debugLog('Stopping serial connection...', '#facc15');
+        debugLog('Closing serial link...', '#fbbf24');
         fetch('/serial/stop', { method: 'POST' })
             .then(r => r.json())
             .then(d => {
-                debugLog(`Serial stop: ${d.message}`, '#facc15');
+                debugLog(`Serial stop: ${d.message}`, '#fbbf24');
                 updateSerialStatus();
             })
             .catch(e => debugLog(`Serial stop error: ${e}`, '#f87171'));
@@ -253,7 +316,7 @@
         const input = document.getElementById('serial-cmd-input');
         const cmd = input.value.trim();
         if (!cmd) return;
-        debugLog(`Sending raw serial: "${cmd}"`, '#a78bfa');
+        debugLog(`Tx: "${cmd}"`, '#38bdf8');
         input.value = '';
 
         fetch('/serial/send', {
@@ -262,8 +325,8 @@
             body: JSON.stringify({ command: cmd })
         })
         .then(r => r.json())
-        .then(d => debugLog(`Serial send: ${d.message}`, d.success ? '#4ade80' : '#f87171'))
-        .catch(e => debugLog(`Serial send error: ${e}`, '#f87171'));
+        .then(d => debugLog(`Rx response: ${d.message}`, d.success ? '#34d399' : '#f87171'))
+        .catch(e => debugLog(`Rx error: ${e}`, '#f87171'));
     }
 
     function updateSerialStatus() {
@@ -271,44 +334,33 @@
             .then(r => r.json())
             .then(d => {
                 const statusEl = document.getElementById('serial-conn-status');
+                if (!statusEl) return;
                 if (d.connected) {
-                    statusEl.textContent = '✅ Connected';
-                    statusEl.style.color = '#4ade80';
+                    statusEl.textContent = 'Active';
+                    statusEl.style.color = '#34d399';
                 } else if (d.running) {
-                    statusEl.textContent = '⏳ Connecting...';
-                    statusEl.style.color = '#facc15';
+                    statusEl.textContent = 'Connecting';
+                    statusEl.style.color = '#fbbf24';
                 } else {
-                    statusEl.textContent = '❌ Disconnected';
+                    statusEl.textContent = 'Inactive';
                     statusEl.style.color = '#f87171';
                 }
                 document.getElementById('serial-port-name').textContent = d.port || '—';
                 document.getElementById('serial-reading-count').textContent = d.readings_count || 0;
                 document.getElementById('serial-last-line').textContent = d.last_line || '—';
-
-                const ports = (d.available_ports || []).map(p => `${p.port} (${p.desc})`).join(', ');
-                document.getElementById('serial-available-ports').textContent = ports || 'none detected';
-
-                if (d.error) {
-                    debugLog(`Serial error: ${d.error}`, '#f87171');
-                }
             })
             .catch(() => {});
     }
 
-    // Poll serial status every 5s
     setInterval(updateSerialStatus, 5000);
-    updateSerialStatus();  // Initial fetch
+    updateSerialStatus();
 
-    // ═══════════════════════════════════════════
-    // Chart.js Setup
-    // ═══════════════════════════════════════════
+    // Chart.js Configuration
     Chart.defaults.color = '#94a3b8';
-    Chart.defaults.borderColor = 'rgba(74, 222, 128, 0.08)';
+    Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.05)';
 
-    // Sensor history data — read from hidden JSON element (no Jinja in JS)
     const sensorHistory = JSON.parse(document.getElementById('sensor-data').textContent || '[]');
 
-    // Moisture + pH Chart
     const moistureCtx = document.getElementById('moistureChart').getContext('2d');
     new Chart(moistureCtx, {
         type: 'line',
@@ -316,22 +368,22 @@
             labels: sensorHistory.map(s => s.timestamp ? s.timestamp.substring(11, 16) : ''),
             datasets: [
                 {
-                    label: 'Moisture %',
+                    label: 'Moisture (%)',
                     data: sensorHistory.map(s => s.moisture),
-                    borderColor: '#22d3ee',
-                    backgroundColor: 'rgba(34, 211, 238, 0.1)',
+                    borderColor: '#0284c7',
+                    backgroundColor: 'rgba(2, 132, 199, 0.08)',
                     fill: true,
-                    tension: 0.4,
+                    tension: 0.35,
                     borderWidth: 2,
                     pointRadius: 2
                 },
                 {
-                    label: 'pH',
+                    label: 'pH Level',
                     data: sensorHistory.map(s => s.ph),
-                    borderColor: '#a78bfa',
-                    backgroundColor: 'rgba(167, 139, 250, 0.1)',
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.08)',
                     fill: true,
-                    tension: 0.4,
+                    tension: 0.35,
                     borderWidth: 2,
                     pointRadius: 2,
                     yAxisID: 'y1'
@@ -341,16 +393,15 @@
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { labels: { usePointStyle: true, padding: 16 } } },
+            plugins: { legend: { labels: { usePointStyle: true, padding: 14 } } },
             scales: {
-                y: { beginAtZero: true, max: 100, grid: { color: 'rgba(74, 222, 128, 0.06)' } },
+                y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255, 255, 255, 0.04)' } },
                 y1: { position: 'right', min: 0, max: 14, grid: { display: false } },
                 x: { grid: { display: false } }
             }
         }
     });
 
-    // Temperature + Humidity Chart
     const tempCtx = document.getElementById('tempChart').getContext('2d');
     new Chart(tempCtx, {
         type: 'line',
@@ -358,22 +409,22 @@
             labels: sensorHistory.map(s => s.timestamp ? s.timestamp.substring(11, 16) : ''),
             datasets: [
                 {
-                    label: 'Temperature °C',
+                    label: 'Temperature (°C)',
                     data: sensorHistory.map(s => s.temperature),
-                    borderColor: '#f87171',
-                    backgroundColor: 'rgba(248, 113, 113, 0.1)',
+                    borderColor: '#f59e0b',
+                    backgroundColor: 'rgba(245, 158, 11, 0.08)',
                     fill: true,
-                    tension: 0.4,
+                    tension: 0.35,
                     borderWidth: 2,
                     pointRadius: 2
                 },
                 {
-                    label: 'Humidity %',
+                    label: 'Humidity (%)',
                     data: sensorHistory.map(s => s.humidity),
-                    borderColor: '#60a5fa',
-                    backgroundColor: 'rgba(96, 165, 250, 0.1)',
+                    borderColor: '#38bdf8',
+                    backgroundColor: 'rgba(56, 189, 248, 0.08)',
                     fill: true,
-                    tension: 0.4,
+                    tension: 0.35,
                     borderWidth: 2,
                     pointRadius: 2
                 }
@@ -381,20 +432,17 @@
         },
         options: {
             responsive: true,
-            plugins: { legend: { labels: { usePointStyle: true, padding: 16 } } },
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { usePointStyle: true, padding: 14 } } },
             scales: {
-                y: { beginAtZero: true, grid: { color: 'rgba(74, 222, 128, 0.06)' } },
+                y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.04)' } },
                 x: { grid: { display: false } }
             }
         }
     });
 
-    // ═══════════════════════════════════════════
-    // WebSocket + Polling for Live Updates
-    // ═══════════════════════════════════════════
     const socket = io();
-    socket.on('connect', () => debugLog('WebSocket connected', '#4ade80'));
-    socket.on('disconnect', () => debugLog('WebSocket disconnected', '#f87171'));
+    socket.on('connect', () => debugLog('WebSocket telemetry active', '#34d399'));
     socket.on('sensor_update', function(data) {
         document.getElementById('live-moisture').textContent = data.moisture;
         document.getElementById('live-ph').textContent = data.ph;
@@ -404,17 +452,10 @@
         if (data.pump_state !== undefined) {
             const badge = document.getElementById('pump-status-badge');
             badge.className = 'pump-status ' + (data.pump_state ? 'on' : 'off');
-            badge.textContent = data.pump_state ? '🟢 PUMP ON' : '🔴 PUMP OFF';
+            badge.textContent = data.pump_state ? 'PUMP ACTIVE' : 'PUMP INACTIVE';
         }
-
-        if (data.pump_action) {
-            debugLog(`⚡ Pump action from server: ${data.pump_action}`, '#facc15');
-        }
-
-        debugLog(`Sensor: M=${data.moisture}% T=${data.temperature}°C H=${data.humidity}% pH=${data.ph}`, '#22d3ee');
     });
 
-    // HTTP Polling Fallback (every 2 seconds)
     function updateLiveValues() {
         fetch('/data')
             .then(r => r.json())
@@ -425,22 +466,16 @@
                 document.getElementById('live-temp').textContent = d.temperature;
                 document.getElementById('live-humidity').textContent = d.humidity;
 
-                // Update pump badge
                 const badge = document.getElementById('pump-status-badge');
                 if (d.pump === 'ON') {
                     badge.className = 'pump-status on';
-                    badge.textContent = '🟢 PUMP ON';
+                    badge.textContent = 'PUMP ACTIVE';
                 } else {
                     badge.className = 'pump-status off';
-                    badge.textContent = '🔴 PUMP OFF';
-                }
-                // Update pump mode
-                const modeEl = document.getElementById('pump-mode');
-                if (modeEl && d.pump_mode) {
-                    modeEl.textContent = d.pump_mode.toUpperCase();
+                    badge.textContent = 'PUMP INACTIVE';
                 }
             })
-            .catch(() => {}); // silent fail — will retry
+            .catch(() => {});
     }
     setInterval(updateLiveValues, 2000);
 </script>

@@ -1,18 +1,27 @@
 {% extends "base.html" %}
 {% block title %}History{% endblock %}
-{% block page_title %}<span>📋</span> Prediction History{% endblock %}
+{% block page_title %}
+<svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+</svg>
+Historical Predictions
+{% endblock %}
 
 {% block content %}
 <div class="fade-up">
-    <div class="glass-card-static">
-        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-            <h5 class="section-title mb-0"><span class="title-icon">📋</span> All Predictions</h5>
+    <div class="card-glass border-beam-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <h5 class="section-title mb-0">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 17.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" /></svg>
+                Prediction Registry
+            </h5>
             <div class="d-flex gap-2">
-                <a href="{{ url_for('export_csv') }}" class="btn-glow" style="padding: 8px 20px; font-size: 13px;">
-                    📥 Export CSV
+                <a href="{{ url_for('export_csv') }}" class="btn-glow" style="padding: 6px 16px; font-size: 12.5px;">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 14px; height: 14px;"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+                    Export CSV
                 </a>
-                <a href="{{ url_for('predict') }}" class="btn-glass" style="padding: 8px 20px;">
-                    🔮 New Prediction
+                <a href="{{ url_for('predict') }}" class="btn-glass" style="padding: 6px 16px; font-size: 12.5px;">
+                    New Prediction
                 </a>
             </div>
         </div>
@@ -23,35 +32,37 @@
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Crop</th>
+                        <th>Crop Recommendation</th>
                         <th>Confidence</th>
                         <th>Soil Score</th>
                         <th>Yield</th>
                         <th>Risk</th>
-                        <th>N/P/K</th>
-                        <th>City</th>
+                        <th>N / P / K</th>
+                        <th>Region</th>
                         <th>Date</th>
-                        <th>Actions</th>
+                        <th style="text-align: right;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for r in records %}
                     <tr>
-                        <td>#{{ r.id }}</td>
-                        <td style="text-transform:capitalize; font-weight:600; color: var(--accent-green);">
-                            🌾 {{ r.predicted_crop }}
+                        <td style="font-family: var(--font-mono); color: var(--text-muted);">#{{ r.id }}</td>
+                        <td style="text-transform:capitalize; font-weight:600; color: #ffffff;">
+                            {{ r.predicted_crop }}
                         </td>
                         <td>
-                            <div style="display:flex; align-items:center; gap:6px;">
-                                <div style="width:40px; height:4px; background:rgba(74,222,128,0.15); border-radius:2px; overflow:hidden;">
-                                    <div id="conf-bar-{{ loop.index }}" style="width: {{ r.confidence }}%; height:100%; background:var(--accent-green); border-radius:2px;"></div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <div style="width:40px; height:4px; background:rgba(255,255,255,0.08); border-radius:2px; overflow:hidden;">
+                                    <div id="conf-bar-{{ loop.index }}" style="width: {{ r.confidence }}%; height:100%; background:var(--accent-emerald); border-radius:2px;"></div>
                                 </div>
-                                {{ r.confidence }}%
+                                <span style="font-family: var(--font-mono); font-size: 12px; color: var(--accent-emerald-light); font-weight: 600;">
+                                    {{ r.confidence }}%
+                                </span>
                             </div>
                         </td>
                         <td>
                             <span class="badge-pill {% if r.soil_score >= 70 %}badge-success{% elif r.soil_score >= 40 %}badge-warning{% else %}badge-danger{% endif %}">
-                                {{ r.soil_score }}
+                                {{ r.soil_score }}/100
                             </span>
                         </td>
                         <td>
@@ -64,13 +75,21 @@
                                 {{ r.risk_level }}
                             </span>
                         </td>
-                        <td style="font-size:12px;">{{ r.n|round(0)|int }}/{{ r.p|round(0)|int }}/{{ r.k|round(0)|int }}</td>
-                        <td style="font-size:12px;">{{ r.city or '—' }}</td>
-                        <td style="font-size:11px;">{{ (r.created_at|string)[:10] if r.created_at else '' }}</td>
-                        <td>
-                            <div class="d-flex gap-1">
-                                <a href="{{ url_for('results', prediction_id=r.id) }}" class="btn-glass" style="padding:3px 8px; font-size:11px;">👁️</a>
-                                <a href="{{ url_for('export_pdf', prediction_id=r.id) }}" class="btn-glass" style="padding:3px 8px; font-size:11px;">📄</a>
+                        <td style="font-family: var(--font-mono); font-size:12px; color: var(--text-secondary);">
+                            {{ r.n|round(0)|int }}/{{ r.p|round(0)|int }}/{{ r.k|round(0)|int }}
+                        </td>
+                        <td style="font-size:12.5px; color: var(--text-secondary);">{{ r.city or '—' }}</td>
+                        <td style="font-family: var(--font-mono); font-size:11.5px; color: var(--text-muted);">
+                            {{ (r.created_at|string)[:10] if r.created_at else '' }}
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="d-flex gap-1 justify-content-end">
+                                <a href="{{ url_for('results', prediction_id=r.id) }}" class="btn-glass" style="padding:3px 9px; font-size:11px;" title="View Report">
+                                    Report
+                                </a>
+                                <a href="{{ url_for('export_pdf', prediction_id=r.id) }}" class="btn-glass" style="padding:3px 9px; font-size:11px;" title="Export PDF">
+                                    PDF
+                                </a>
                             </div>
                         </td>
                     </tr>
@@ -80,9 +99,8 @@
         </div>
         {% else %}
         <div style="text-align: center; padding: 60px; color: var(--text-muted);">
-            <div style="font-size: 48px; margin-bottom: 12px;">📋</div>
-            <p>No predictions yet. Start your first prediction!</p>
-            <a href="{{ url_for('predict') }}" class="btn-glow mt-3">🔮 Make a Prediction</a>
+            <p style="font-size: 13px;">No predictions registered. Generate your first agronomic recommendation above.</p>
+            <a href="{{ url_for('predict') }}" class="btn-glow mt-3">Start Prediction</a>
         </div>
         {% endif %}
     </div>

@@ -1,14 +1,77 @@
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
-{% block page_title %}<span>📊</span> Dashboard{% endblock %}
+{% block page_title %}
+<svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+</svg>
+Dashboard Overview
+{% endblock %}
 
 {% block content %}
 <div class="fade-up">
-    <!-- Stat Cards -->
+    <!-- Interactive Smart Farm Vector Art Hero Banner -->
+    <div class="dashboard-hero-card mb-4">
+        <div class="hero-bg-layer" style="background-image: url('{{ url_for('static', filename='img/vector-smart-farm.svg') }}'); background-size: cover; background-position: center; opacity: 0.45;"></div>
+        <div class="hero-glass-overlay"></div>
+        <div class="hero-content">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div class="hero-main-text">
+                    <div class="hero-badge">
+                        <span class="live-dot" style="width: 7px; height: 7px;"></span>
+                        <span>AgriAI Precision Intelligence Engine • Online</span>
+                    </div>
+                    <h1 class="hero-title">Precision Agronomy & Smart Telemetry</h1>
+                    <p class="hero-desc">
+                        Welcome back, <strong style="color: #ffffff; font-weight: 700;">{{ current_user.username }}</strong>. Real-time satellite weather, soil nutrient telemetry, and machine-learning crop yield predictions are synchronized.
+                    </p>
+                    <div class="hero-actions d-flex flex-wrap gap-2 mt-3">
+                        <a href="{{ url_for('predict') }}" class="btn-glow hero-action-btn">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                            </svg>
+                            Run Crop Prediction
+                        </a>
+                        <a href="{{ url_for('iot_dashboard') }}" class="btn-glass hero-action-btn">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.808-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z" />
+                            </svg>
+                            Live IoT Sensors
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hero Telemetry Quick Widget -->
+                <div class="hero-quick-widget">
+                    <div class="widget-row">
+                        <span class="widget-label">Soil Health Index</span>
+                        <span class="widget-val text-emerald">{{ stats.avg_soil_score }}/100</span>
+                    </div>
+                    <div class="widget-row">
+                        <span class="widget-label">Avg Soil Moisture</span>
+                        <span class="widget-val text-cyan">{{ stats.avg_moisture }}%</span>
+                    </div>
+                    <div class="widget-row">
+                        <span class="widget-label">Automated Pump</span>
+                        <span class="widget-val text-emerald">Ready ({{ stats.total_pump_runs }} runs)</span>
+                    </div>
+                    <div class="widget-status">
+                        <span class="status-indicator-ping"></span>
+                        <span>Hardware telemetry stream active</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat Cards Bento Grid -->
     <div class="row g-3 mb-4">
         <div class="col-xl-2 col-lg-4 col-md-4 col-6">
             <div class="stat-card green">
-                <div class="stat-icon">🔮</div>
+                <div class="stat-icon">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                    </svg>
+                </div>
                 <div class="stat-info">
                     <div class="stat-label">Predictions</div>
                     <div class="stat-value">{{ stats.total_predictions }}</div>
@@ -17,7 +80,11 @@
         </div>
         <div class="col-xl-2 col-lg-4 col-md-4 col-6">
             <div class="stat-card blue">
-                <div class="stat-icon">🌍</div>
+                <div class="stat-icon">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+                    </svg>
+                </div>
                 <div class="stat-info">
                     <div class="stat-label">Soil Score</div>
                     <div class="stat-value">{{ stats.avg_soil_score }}</div>
@@ -26,7 +93,11 @@
         </div>
         <div class="col-xl-2 col-lg-4 col-md-4 col-6">
             <div class="stat-card cyan">
-                <div class="stat-icon">💧</div>
+                <div class="stat-icon">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                    </svg>
+                </div>
                 <div class="stat-info">
                     <div class="stat-label">Moisture</div>
                     <div class="stat-value">{{ stats.avg_moisture }}%</div>
@@ -34,8 +105,12 @@
             </div>
         </div>
         <div class="col-xl-2 col-lg-4 col-md-4 col-6">
-            <div class="stat-card purple">
-                <div class="stat-icon">🚿</div>
+            <div class="stat-card teal">
+                <div class="stat-icon">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+                    </svg>
+                </div>
                 <div class="stat-info">
                     <div class="stat-label">Pump Runs</div>
                     <div class="stat-value">{{ stats.pump_activations }}</div>
@@ -44,7 +119,11 @@
         </div>
         <div class="col-xl-2 col-lg-4 col-md-4 col-6">
             <div class="stat-card red">
-                <div class="stat-icon">⚠️</div>
+                <div class="stat-icon">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                    </svg>
+                </div>
                 <div class="stat-info">
                     <div class="stat-label">High Risk</div>
                     <div class="stat-value">{{ stats.high_risk_alerts }}</div>
@@ -53,7 +132,11 @@
         </div>
         <div class="col-xl-2 col-lg-4 col-md-4 col-6">
             <div class="stat-card yellow">
-                <div class="stat-icon">🌾</div>
+                <div class="stat-icon">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3" />
+                    </svg>
+                </div>
                 <div class="stat-info">
                     <div class="stat-label">Top Crop</div>
                     <div class="stat-value" style="font-size:16px; text-transform:capitalize;">{{ stats.top_crop }}</div>
@@ -63,57 +146,70 @@
     </div>
 
     <!-- ═══════════════════════════════════════════
-         🟢 LIVE IoT SENSOR STRIP — USB Serial Connection
+         LIVE IoT SENSOR STRIP — Telemetry Feeds
          ═══════════════════════════════════════════ -->
     <div class="row g-3 mb-4">
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                <h5 class="section-title mb-0"><span class="title-icon">📡</span> Live Sensor Feed</h5>
+                <h5 class="section-title mb-0">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z" />
+                    </svg>
+                    Live Sensor Telemetry
+                </h5>
                 <div class="d-flex align-items-center gap-2 flex-wrap">
                     <span class="iot-live-indicator" id="iot-connection-dot"></span>
-                    <span style="font-size: 11px; color: var(--text-muted);" id="iot-status-text">Disconnected</span>
+                    <span style="font-size: 11.5px; color: var(--text-muted); font-family: var(--font-mono);" id="iot-status-text">Disconnected</span>
 
                     <!-- COM Port Selector -->
-                    <select id="serial-port-select" class="form-select" style="width: auto; min-width: 130px; padding: 4px 10px !important; font-size: 11px !important; background-size: 12px;">
+                    <select id="serial-port-select" class="form-select" style="width: auto; min-width: 130px; padding: 4px 10px !important; font-size: 11.5px !important;">
                         <option value="">Auto-detect</option>
                     </select>
 
                     <!-- Start / Stop Button -->
-                    <button id="btn-serial-start" class="btn-glow" style="padding: 5px 16px; font-size: 11px; letter-spacing: 0;" onclick="startSerial()">
-                        ▶ Start Connection
+                    <button id="btn-serial-start" class="btn-glow" style="padding: 5px 14px; font-size: 11.5px;" onclick="startSerial()">
+                        Connect Serial
                     </button>
-                    <button id="btn-serial-stop" class="btn-danger-glass" style="padding: 5px 16px; font-size: 11px; display:none;" onclick="stopSerial()">
-                        ⏹ Stop
+                    <button id="btn-serial-stop" class="btn-danger-glass" style="padding: 5px 14px; font-size: 11.5px; display:none;" onclick="stopSerial()">
+                        Disconnect
                     </button>
 
-                    <a href="{{ url_for('iot_dashboard') }}" class="btn-glass" style="font-size: 11px; padding: 4px 12px;">Full Dashboard →</a>
+                    <a href="{{ url_for('iot_dashboard') }}" class="btn-glass" style="font-size: 11.5px; padding: 5px 12px;">Full IoT View &rarr;</a>
                 </div>
             </div>
             <!-- Serial info bar -->
-            <div id="serial-info-bar" style="font-size: 11px; color: var(--text-muted); display:none;">
-                <span id="serial-port-info"></span> · <span id="serial-readings-count">0</span> readings received
+            <div id="serial-info-bar" style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); display:none; margin-bottom: 8px;">
+                Port: <span id="serial-port-info" style="color: var(--accent-emerald-light);"></span> &bull; <span id="serial-readings-count">0</span> readings received
             </div>
         </div>
 
         <!-- Soil Moisture -->
         <div class="col-xl col-lg-3 col-md-4 col-6">
             <div class="sensor-live-card" id="card-moisture">
-                <div class="live-dot"></div>
-                <div style="font-size: 28px; margin-bottom: 6px;">💧</div>
+                <div class="live-dot" style="position: absolute; top: 12px; right: 12px;"></div>
+                <div class="sensor-icon-wrapper">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                    </svg>
+                </div>
                 <div class="sensor-value" id="dash-moisture">--</div>
                 <div class="sensor-unit">%</div>
                 <div class="sensor-name">Soil Moisture</div>
-                <div style="font-size: 10px; color: #94a3b8; margin-top: 4px;" id="dash-moisture-raw">Raw: --</div>
+                <div style="font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px;" id="dash-moisture-raw">Raw: --</div>
             </div>
         </div>
 
         <!-- Temperature -->
         <div class="col-xl col-lg-3 col-md-4 col-6">
             <div class="sensor-live-card" id="card-temperature">
-                <div class="live-dot"></div>
-                <div style="font-size: 28px; margin-bottom: 6px;">🌡️</div>
+                <div class="live-dot" style="position: absolute; top: 12px; right: 12px;"></div>
+                <div class="sensor-icon-wrapper">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z" />
+                    </svg>
+                </div>
                 <div class="sensor-value" id="dash-temperature">--</div>
-                <div class="sensor-unit">°C</div>
+                <div class="sensor-unit">&deg;C</div>
                 <div class="sensor-name">Temperature</div>
             </div>
         </div>
@@ -121,8 +217,12 @@
         <!-- Humidity -->
         <div class="col-xl col-lg-3 col-md-4 col-6">
             <div class="sensor-live-card" id="card-humidity">
-                <div class="live-dot"></div>
-                <div style="font-size: 28px; margin-bottom: 6px;">💨</div>
+                <div class="live-dot" style="position: absolute; top: 12px; right: 12px;"></div>
+                <div class="sensor-icon-wrapper">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z" />
+                    </svg>
+                </div>
                 <div class="sensor-value" id="dash-humidity">--</div>
                 <div class="sensor-unit">%</div>
                 <div class="sensor-name">Humidity</div>
@@ -132,8 +232,12 @@
         <!-- pH -->
         <div class="col-xl col-lg-3 col-md-4 col-6">
             <div class="sensor-live-card" id="card-ph">
-                <div class="live-dot"></div>
-                <div style="font-size: 28px; margin-bottom: 6px;">🧪</div>
+                <div class="live-dot" style="position: absolute; top: 12px; right: 12px;"></div>
+                <div class="sensor-icon-wrapper">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+                    </svg>
+                </div>
                 <div class="sensor-value" id="dash-ph">--</div>
                 <div class="sensor-unit">pH</div>
                 <div class="sensor-name">pH Level</div>
@@ -143,42 +247,75 @@
         <!-- Pump Status -->
         <div class="col-xl col-lg-3 col-md-4 col-6">
             <div class="sensor-live-card" id="card-pump">
-                <div class="live-dot"></div>
-                <div style="font-size: 28px; margin-bottom: 6px;">🚿</div>
-                <div class="sensor-value" id="dash-pump" style="font-size: 28px;">--</div>
+                <div class="live-dot" style="position: absolute; top: 12px; right: 12px;"></div>
+                <div class="sensor-icon-wrapper">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
+                    </svg>
+                </div>
+                <div class="sensor-value" id="dash-pump" style="font-size: 26px;">--</div>
                 <div class="sensor-unit" id="dash-pump-mode"></div>
                 <div class="sensor-name">Pump Status</div>
             </div>
         </div>
     </div>
 
-    <div class="row g-4">
-        <!-- Quick Predict -->
+    <!-- Main Bento Grid Columns -->
+    <div class="row g-4 mb-4">
+        <!-- Quick Predict Action Card (Magic UI Border Beam) -->
         <div class="col-lg-4">
-            <div class="glass-card h-100">
-                <h5 class="section-title"><span class="title-icon">🔮</span> Quick Predict</h5>
-                <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 16px;">
-                    Get AI-powered crop recommendations based on your soil and weather data.
-                </p>
-                <a href="{{ url_for('predict') }}" class="btn-glow w-100 d-block text-center">
-                    🌱 Start New Prediction
-                </a>
-                <div class="divider"></div>
-                <a href="{{ url_for('iot_dashboard') }}" class="btn-glass w-100 d-block text-center mb-2" style="display:block; text-decoration:none;">
-                    📡 IoT Dashboard
-                </a>
-                <a href="{{ url_for('analytics') }}" class="btn-glass w-100 d-block text-center" style="display:block; text-decoration:none;">
-                    📈 View Analytics
-                </a>
+            <div class="border-beam-card h-100 p-4 d-flex flex-column justify-content-between">
+                <div>
+                    <h5 class="section-title mb-2">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                        </svg>
+                        Crop Intelligence
+                    </h5>
+                    <div class="crop-intel-image-banner mb-3" style="position: relative; border-radius: var(--radius-md); overflow: hidden; height: 110px; border: 1px solid var(--border-color); background: #070a12;">
+                        <img src="{{ url_for('static', filename='img/vector-crop-harvest.svg') }}" alt="Vector Crop Sheaves" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div style="position: absolute; inset: 0; background: linear-gradient(180deg, transparent 20%, rgba(10, 14, 23, 0.85) 100%);"></div>
+                        <div style="position: absolute; bottom: 8px; left: 12px; font-size: 11px; font-weight: 700; color: var(--accent-emerald-light); letter-spacing: 0.05em; text-transform: uppercase;">
+                            Multi-Crop ML Agronomy Models
+                        </div>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 12.5px; line-height: 1.5; margin-bottom: 16px;">
+                        Evaluate multi-model ensemble predictions with live NPK and real-time open weather feeds.
+                    </p>
+                    <a href="{{ url_for('predict') }}" class="btn-glow w-100 mb-3">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        Start New Prediction
+                    </a>
+                </div>
+                <div>
+                    <div class="divider"></div>
+                    <div class="d-flex flex-column gap-2">
+                        <a href="{{ url_for('iot_dashboard') }}" class="btn-glass w-100 justify-content-between">
+                            <span>IoT Sensor Manager</span>
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                        </a>
+                        <a href="{{ url_for('analytics') }}" class="btn-glass w-100 justify-content-between">
+                            <span>Yield Analytics</span>
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <!-- Recent Predictions -->
+        <!-- Recent Predictions Table -->
         <div class="col-lg-8">
-            <div class="glass-card h-100">
+            <div class="card-glass h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="section-title mb-0"><span class="title-icon">📋</span> Recent Predictions</h5>
-                    <a href="{{ url_for('history') }}" class="btn-glass" style="font-size: 12px; padding: 6px 14px;">View All</a>
+                    <h5 class="section-title mb-0">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 17.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                        </svg>
+                        Recent Predictions
+                    </h5>
+                    <a href="{{ url_for('history') }}" class="btn-glass">View All</a>
                 </div>
 
                 {% if recent %}
@@ -191,16 +328,20 @@
                                 <th>Soil Score</th>
                                 <th>Risk</th>
                                 <th>Date</th>
-                                <th></th>
+                                <th style="text-align: right;">Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for r in recent %}
                             <tr>
-                                <td style="text-transform:capitalize; font-weight:600; color: var(--accent-green);">
-                                    🌾 {{ r.predicted_crop }}
+                                <td style="text-transform:capitalize; font-weight:600; color: #ffffff;">
+                                    {{ r.predicted_crop }}
                                 </td>
-                                <td>{{ r.confidence }}%</td>
+                                <td>
+                                    <span style="font-family: var(--font-mono); color: var(--accent-emerald-light); font-weight: 600;">
+                                        {{ r.confidence }}%
+                                    </span>
+                                </td>
                                 <td>
                                     <span class="badge-pill {% if r.soil_score >= 70 %}badge-success{% elif r.soil_score >= 40 %}badge-warning{% else %}badge-danger{% endif %}">
                                         {{ r.soil_score }}/100
@@ -211,9 +352,13 @@
                                         {{ r.risk_level }}
                                     </span>
                                 </td>
-                                <td style="font-size:12px;">{{ (r.created_at|string)[:16] if r.created_at else '' }}</td>
-                                <td>
-                                    <a href="{{ url_for('results', prediction_id=r.id) }}" class="btn-glass" style="padding:4px 10px; font-size:11px;">View</a>
+                                <td style="font-family: var(--font-mono); font-size:11.5px; color: var(--text-muted);">
+                                    {{ (r.created_at|string)[:16] if r.created_at else '' }}
+                                </td>
+                                <td style="text-align: right;">
+                                    <a href="{{ url_for('results', prediction_id=r.id) }}" class="btn-glass" style="padding: 3px 10px; font-size: 11px;">
+                                        Report
+                                    </a>
                                 </td>
                             </tr>
                             {% endfor %}
@@ -221,9 +366,8 @@
                     </table>
                 </div>
                 {% else %}
-                <div style="text-align: center; padding: 40px; color: var(--text-muted);">
-                    <div style="font-size: 48px; margin-bottom: 12px;">🌱</div>
-                    <p>No predictions yet. Start your first prediction!</p>
+                <div style="text-align: center; padding: 48px; color: var(--text-muted);">
+                    <p style="font-size: 13px;">No historical prediction records yet. Run your first prediction above.</p>
                 </div>
                 {% endif %}
             </div>
@@ -232,19 +376,24 @@
 
     <!-- Alerts Section -->
     {% if alerts %}
-    <div class="row g-4 mt-2">
+    <div class="row g-4">
         <div class="col-12">
-            <div class="glass-card">
-                <h5 class="section-title"><span class="title-icon">🔔</span> Recent Alerts</h5>
-                {% for alert in alerts %}
-                <div class="alert-item {% if not alert.is_read %}unread{% endif %}">
-                    <span class="alert-icon">
-                        {% if alert.severity == 'critical' %}🔴{% elif alert.severity == 'warning' %}🟡{% else %}🔵{% endif %}
-                    </span>
-                    <span class="alert-message">{{ alert.message }}</span>
-                    <span class="alert-time">{{ (alert.created_at|string)[:16] if alert.created_at else '' }}</span>
+            <div class="card-glass">
+                <h5 class="section-title">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                    </svg>
+                    System Alerts & Telemetry Events
+                </h5>
+                <div class="alerts-list">
+                    {% for alert in alerts %}
+                    <div class="alert-item">
+                        <span class="alert-icon-indicator {{ alert.severity }}"></span>
+                        <span class="alert-message">{{ alert.message.replace('🟡', '').replace('🔴', '').replace('🔵', '').replace('⚠️', '').strip() }}</span>
+                        <span class="alert-time">{{ (alert.created_at|string)[:16] if alert.created_at else '' }}</span>
+                    </div>
+                    {% endfor %}
                 </div>
-                {% endfor %}
             </div>
         </div>
     </div>
@@ -257,15 +406,14 @@
     // ═══════════════════════════════════════════
     // USB Serial Connection Control
     // ═══════════════════════════════════════════
-
     let serialConnected = false;
 
-    // Populate COM port dropdown on page load
     function loadPorts() {
         fetch('/serial/status')
             .then(r => r.json())
             .then(d => {
                 const sel = document.getElementById('serial-port-select');
+                if (!sel) return;
                 sel.innerHTML = '<option value="">Auto-detect</option>';
                 (d.available_ports || []).forEach(p => {
                     const opt = document.createElement('option');
@@ -274,20 +422,18 @@
                     sel.appendChild(opt);
                 });
 
-                // If already connected (auto-started by server), update UI
                 if (d.connected) {
                     serialConnected = true;
                     showConnected(d.port);
                 }
 
-                // Check driver status
                 if (d.driver_info && d.driver_info.found && !d.driver_info.driver_ok) {
                     const infoBar = document.getElementById('serial-info-bar');
-                    infoBar.style.display = '';
-                    infoBar.style.color = '#f87171';
-                    infoBar.innerHTML = '<strong>&#9888; ' + d.driver_info.chip_name + ' detected but driver not installed!</strong><br>'
-                        + 'Download driver: <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" target="_blank" '
-                        + 'style="color: #60a5fa;">Silicon Labs CP2102 Driver</a> &mdash; Install, restart, then click Start Connection.';
+                    if (infoBar) {
+                        infoBar.style.display = '';
+                        infoBar.style.color = '#f87171';
+                        infoBar.innerHTML = '<strong>' + d.driver_info.chip_name + ' detected but driver missing.</strong>';
+                    }
                 }
             })
             .catch(() => {});
@@ -298,8 +444,8 @@
         document.getElementById('btn-serial-stop').style.display = '';
         document.getElementById('serial-port-select').disabled = true;
         document.getElementById('iot-connection-dot').classList.add('connected');
-        document.getElementById('iot-status-text').textContent = port + ' Connected';
-        document.getElementById('iot-status-text').style.color = '#4ade80';
+        document.getElementById('iot-status-text').textContent = port + ' Active';
+        document.getElementById('iot-status-text').style.color = '#34d399';
         document.getElementById('serial-info-bar').style.display = '';
         document.getElementById('serial-port-info').textContent = port;
     }
@@ -317,7 +463,7 @@
 
     function startSerial() {
         const btn = document.getElementById('btn-serial-start');
-        btn.textContent = '⏳ Connecting...';
+        btn.textContent = 'Connecting...';
         btn.disabled = true;
 
         const port = document.getElementById('serial-port-select').value;
@@ -335,13 +481,13 @@
                 serialConnected = true;
                 showConnected(d.port);
             } else {
-                btn.textContent = '▶ Start Connection';
-                alert('⚠️ ' + d.message);
+                btn.textContent = 'Connect Serial';
+                alert(d.message);
             }
         })
         .catch(err => {
             btn.disabled = false;
-            btn.textContent = '▶ Start Connection';
+            btn.textContent = 'Connect Serial';
             alert('Connection error: ' + err);
         });
     }
@@ -353,73 +499,69 @@
             .catch(() => showDisconnected('Stopped'));
     }
 
-    // ═══════════════════════════════════════════
-    // Live Sensor Polling — every 2 seconds
-    // ═══════════════════════════════════════════
-
     function flashValue(el) {
-        el.style.transition = 'color 0.15s';
-        el.style.color = '#4ade80';
+        if (!el) return;
+        el.style.color = '#34d399';
         setTimeout(() => { el.style.color = ''; }, 600);
     }
 
-    function updateDashboardSensors() {
-        fetch('/data')
+    function pollSensors() {
+        fetch('/api/iot/latest')
             .then(r => r.json())
             .then(d => {
-                if (d.status !== 'ok') return;
+                if (!d || d.error) return;
 
-                const mEl = document.getElementById('dash-moisture');
-                const tEl = document.getElementById('dash-temperature');
-                const hEl = document.getElementById('dash-humidity');
-                const pHEl = document.getElementById('dash-ph');
-                const pumpEl = document.getElementById('dash-pump');
-                const pumpMode = document.getElementById('dash-pump-mode');
-
-                if (mEl.textContent !== String(d.moisture)) { mEl.textContent = d.moisture; flashValue(mEl); }
-                const rawEl = document.getElementById('dash-moisture-raw');
-                if (rawEl && d.moisture_raw !== undefined) rawEl.textContent = 'Raw: ' + d.moisture_raw;
-                if (tEl.textContent !== String(d.temperature)) { tEl.textContent = d.temperature; flashValue(tEl); }
-                if (hEl.textContent !== String(d.humidity)) { hEl.textContent = d.humidity; flashValue(hEl); }
-                if (pHEl.textContent !== String(d.ph)) { pHEl.textContent = d.ph; flashValue(pHEl); }
-
-                if (d.pump === 'ON') {
-                    pumpEl.textContent = 'ON';
-                    pumpEl.style.color = '#4ade80';
-                    document.getElementById('card-pump').style.borderColor = 'rgba(74, 222, 128, 0.4)';
-                } else {
-                    pumpEl.textContent = 'OFF';
-                    pumpEl.style.color = '#f87171';
-                    document.getElementById('card-pump').style.borderColor = '';
+                const m = document.getElementById('dash-moisture');
+                if (m && d.moisture !== undefined) {
+                    m.textContent = Number(d.moisture).toFixed(1);
+                    flashValue(m);
                 }
 
-                if (d.pump_mode) pumpMode.textContent = d.pump_mode.toUpperCase();
+                const mr = document.getElementById('dash-moisture-raw');
+                if (mr && d.moisture_raw !== undefined) {
+                    mr.textContent = 'Raw: ' + d.moisture_raw;
+                }
 
-                if (d.timestamp) {
-                    document.getElementById('iot-status-text').textContent =
-                        (serialConnected ? document.getElementById('serial-port-info').textContent + ' · ' : '') +
-                        'Last: ' + d.timestamp.substring(11, 19);
+                const t = document.getElementById('dash-temperature');
+                if (t && d.temperature !== undefined) {
+                    t.textContent = Number(d.temperature).toFixed(1);
+                    flashValue(t);
+                }
+
+                const h = document.getElementById('dash-humidity');
+                if (h && d.humidity !== undefined) {
+                    h.textContent = Number(d.humidity).toFixed(1);
+                    flashValue(h);
+                }
+
+                const ph = document.getElementById('dash-ph');
+                if (ph && d.ph !== undefined) {
+                    ph.textContent = Number(d.ph).toFixed(2);
+                    flashValue(ph);
+                }
+
+                const pump = document.getElementById('dash-pump');
+                const pumpMode = document.getElementById('dash-pump-mode');
+                if (pump && d.pump_state !== undefined) {
+                    pump.textContent = d.pump_state ? 'ON' : 'OFF';
+                    pump.style.color = d.pump_state ? '#34d399' : '#f87171';
+                }
+                if (pumpMode && d.pump_mode) {
+                    pumpMode.textContent = d.pump_mode.toUpperCase();
+                }
+
+                const countEl = document.getElementById('serial-readings-count');
+                if (countEl && d.total_readings) {
+                    countEl.textContent = d.total_readings;
                 }
             })
             .catch(() => {});
-
-        // Also update readings count
-        if (serialConnected) {
-            fetch('/serial/status')
-                .then(r => r.json())
-                .then(d => {
-                    const countEl = document.getElementById('serial-readings-count');
-                    if (countEl) countEl.textContent = d.readings_count || 0;
-                    if (!d.connected) showDisconnected('Connection lost');
-                })
-                .catch(() => {});
-        }
     }
 
-    // Initialize
-    loadPorts();
-    updateDashboardSensors();
-    setInterval(updateDashboardSensors, 2000);  // Refresh every 2 seconds
+    document.addEventListener('DOMContentLoaded', () => {
+        loadPorts();
+        pollSensors();
+        setInterval(pollSensors, 2500);
+    });
 </script>
 {% endblock %}
-
