@@ -16,6 +16,7 @@ class MLEngine:
         self.model = None
         self.scaler = None
         self.encoder = None
+        self.load_error = None
         self._load_models()
 
     def _load_models(self):
@@ -25,10 +26,18 @@ class MLEngine:
                 self.model = joblib.load(Config.MODEL_PATH)
                 self.scaler = joblib.load(Config.SCALER_PATH)
                 self.encoder = joblib.load(Config.ENCODER_PATH)
+                # Force single-threaded inference for serverless environments without /dev/shm
+                if hasattr(self.model, 'n_jobs'):
+                    self.model.n_jobs = 1
+                for est in getattr(self.model, 'estimators_', []):
+                    if hasattr(est, 'n_jobs'):
+                        est.n_jobs = 1
                 print("[ML] Models loaded successfully.")
             else:
+                self.load_error = f"Model file not found at {Config.MODEL_PATH}"
                 print("[ML] WARNING: Model files not found. Run train_model.py first.")
         except Exception as e:
+            self.load_error = str(e)
             print(f"[ML] Error loading models: {e}")
 
     def predict(self, inputs):
@@ -38,7 +47,8 @@ class MLEngine:
         Returns: dict with all predictions, scores, and explanations.
         """
         if self.model is None:
-            return {'error': 'Model not loaded. Run train_model.py first.'}
+            detail = f" ({self.load_error})" if self.load_error else ""
+            return {'error': f'Model not loaded. Run train_model.py first.{detail}'}
 
         # Prepare features
         features = np.array([[

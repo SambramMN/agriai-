@@ -3,12 +3,10 @@ flask-login
 flask-socketio
 flask-cors
 werkzeug
-scikit-learn
-pandas
-numpy
-joblib
+scikit-learn==1.8.0
+numpy==2.4.0
+joblib==1.5.3
+xgboost-cpu==3.2.0
 reportlab
 python-dotenv
-gunicorn
-eventlet
 requests
